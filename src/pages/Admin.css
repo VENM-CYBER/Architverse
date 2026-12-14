@@ -1,0 +1,4551 @@
+/* =====================================================
+   ARCHITVERSE — PREMIUM ADMIN DASHBOARD
+   Dark Glassmorphism | Responsive | Animated UI
+===================================================== */
+
+:root {
+  --admin-bg: #070812;
+  --admin-surface: #101426;
+  --admin-card: rgba(20, 26, 47, 0.78);
+  --admin-border: rgba(148, 163, 184, 0.14);
+  --admin-text: #f1f5f9;
+  --admin-muted: #8994aa;
+  --admin-blue: #60a5fa;
+  --admin-purple: #a78bfa;
+  --admin-green: #34d399;
+  --admin-red: #fb7185;
+}
+
+/* =====================================================
+   GLOBAL ADMIN LAYOUT
+===================================================== */
+
+.admin-dashboard {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  overflow-x: hidden;
+  color: var(--admin-text);
+  background:
+    radial-gradient(
+      ellipse at 80% 10%,
+      rgba(59, 130, 246, 0.10),
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse at 10% 90%,
+      rgba(139, 92, 246, 0.08),
+      transparent 35%
+    ),
+    var(--admin-bg);
+  font-family: "Manrope", sans-serif;
+}
+
+.admin-dashboard *,
+.admin-dashboard *::before,
+.admin-dashboard *::after {
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   SIDEBAR
+===================================================== */
+
+.admin-sidebar {
+  width: 265px;
+  min-width: 265px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 18px 20px;
+  background: rgba(9, 12, 25, 0.96);
+  border-right: 1px solid var(--admin-border);
+  backdrop-filter: blur(25px);
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 8px 38px;
+}
+
+.admin-brand-mark {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: white;
+  font-size: 23px;
+  font-weight: 800;
+  background: linear-gradient(
+    135deg,
+    #38bdf8,
+    #6366f1,
+    #a855f7
+  );
+  box-shadow: 0 5px 25px rgba(99, 102, 241, 0.3);
+}
+
+.admin-brand h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.admin-brand h2 span {
+  color: var(--admin-blue);
+}
+
+.admin-brand p {
+  margin: 5px 0 0;
+  color: var(--admin-muted);
+  font-size: 9px;
+  letter-spacing: 2.5px;
+}
+
+.admin-sidebar-label {
+  margin: 0 0 13px;
+  padding: 0 12px;
+  color: #68738b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+/* Navigation */
+
+.admin-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.admin-menu-item {
+  width: 100%;
+  min-height: 49px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: #929db2;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.admin-menu-item svg {
+  flex-shrink: 0;
+  color: #8995ac;
+  transition: 0.25s ease;
+}
+
+.admin-menu-item:hover {
+  color: white;
+  background: rgba(96, 165, 250, 0.08);
+  border-color: rgba(96, 165, 250, 0.15);
+  transform: translateX(3px);
+}
+
+.admin-menu-item.active {
+  color: white;
+  background: linear-gradient(
+    100deg,
+    rgba(59, 130, 246, 0.20),
+    rgba(139, 92, 246, 0.10)
+  );
+  border-color: rgba(96, 165, 250, 0.22);
+}
+
+.admin-menu-item.active svg {
+  color: #60a5fa;
+}
+
+.admin-active-indicator {
+  width: 4px;
+  height: 23px;
+  position: absolute;
+  right: -1px;
+  border-radius: 5px 0 0 5px;
+  background: #60a5fa;
+  box-shadow: 0 0 12px rgba(96, 165, 250, 0.7);
+}
+
+/* Sidebar account */
+
+.admin-sidebar-bottom {
+  margin-top: auto;
+}
+
+.admin-sidebar-account {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 16px 8px;
+  margin-bottom: 12px;
+  border-top: 1px solid var(--admin-border);
+}
+
+.admin-account-avatar,
+.admin-topbar-avatar {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid rgba(96, 165, 250, 0.25);
+  border-radius: 12px;
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.12);
+}
+
+.admin-account-details {
+  min-width: 0;
+}
+
+.admin-account-details span {
+  display: block;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-account-details p {
+  max-width: 165px;
+  margin: 4px 0 0;
+  overflow: hidden;
+  color: var(--admin-muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Logout */
+
+.admin-logout {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  border: 1px solid rgba(248, 113, 113, 0.15);
+  border-radius: 11px;
+  color: #fca5a5;
+  background: rgba(248, 113, 113, 0.06);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.admin-logout:hover {
+  background: rgba(248, 113, 113, 0.15);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+.admin-sidebar-footer {
+  padding-top: 20px;
+  color: #566078;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-align: center;
+}
+
+/* =====================================================
+   MAIN CONTENT
+===================================================== */
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.admin-topbar {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 42px;
+  border-bottom: 1px solid var(--admin-border);
+  background: rgba(8, 10, 22, 0.55);
+  backdrop-filter: blur(20px);
+}
+
+.admin-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.admin-breadcrumb > span:first-child {
+  color: #68738a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.admin-breadcrumb-divider {
+  color: #46516a;
+}
+
+.admin-breadcrumb strong {
+  color: #e2e8f0;
+  font-weight: 700;
+}
+
+.admin-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.admin-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #9ca9bd;
+  font-size: 11px;
+}
+
+.admin-status span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--admin-green);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
+}
+
+.admin-content {
+  width: 100%;
+  max-width: 1600px;
+  padding: 38px 42px 70px;
+  margin: auto;
+}
+
+/* =====================================================
+   DASHBOARD WELCOME
+===================================================== */
+
+.admin-welcome {
+  min-height: 285px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 40px 44px;
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  border-radius: 23px;
+  background:
+    radial-gradient(
+      circle at 85% 50%,
+      rgba(99, 102, 241, 0.2),
+      transparent 32%
+    ),
+    linear-gradient(
+      115deg,
+      rgba(18, 26, 49, 0.97),
+      rgba(15, 16, 36, 0.96)
+    );
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.2);
+}
+
+.admin-welcome-content {
+  position: relative;
+  z-index: 2;
+  max-width: 650px;
+}
+
+.admin-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #7dd3fc;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.admin-welcome h2 {
+  margin: 18px 0 12px;
+  color: white;
+  font-size: clamp(27px, 3vw, 39px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -1.5px;
+}
+
+.admin-welcome h2 span {
+  color: #93c5fd;
+}
+
+.admin-welcome-content > p {
+  max-width: 540px;
+  margin: 0;
+  color: #9ba8c0;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.admin-security-badge {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 23px;
+  padding: 9px 13px;
+  border: 1px solid rgba(52, 211, 153, 0.18);
+  border-radius: 30px;
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.07);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Decorative orbit */
+
+.admin-welcome-decoration {
+  width: 260px;
+  height: 230px;
+  position: absolute;
+  top: 50%;
+  right: 55px;
+  transform: translateY(-50%);
+}
+
+.admin-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px solid rgba(147, 197, 253, 0.18);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: adminOrbit 15s linear infinite;
+}
+
+.orbit-one {
+  width: 120px;
+  height: 120px;
+}
+
+.orbit-two {
+  width: 190px;
+  height: 190px;
+  animation-duration: 23s;
+  animation-direction: reverse;
+}
+
+.orbit-three {
+  width: 245px;
+  height: 245px;
+  animation-duration: 32s;
+}
+
+.admin-orbit-center {
+  width: 76px;
+  height: 76px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(147, 197, 253, 0.3);
+  border-radius: 23px;
+  color: #93c5fd;
+  background: linear-gradient(145deg, #172b53, #27204d);
+  box-shadow: 0 0 55px rgba(96, 165, 250, 0.2);
+  transform: translate(-50%, -50%);
+}
+
+@keyframes adminOrbit {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* =====================================================
+   DASHBOARD SECTION HEADING
+===================================================== */
+
+.admin-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin: 43px 0 21px;
+}
+
+.admin-section-heading h2 {
+  margin: 8px 0 5px;
+  color: #f1f5f9;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.admin-section-heading p {
+  margin: 0;
+  color: #8791a8;
+  font-size: 12px;
+}
+
+/* =====================================================
+   DASHBOARD MANAGEMENT CARDS
+===================================================== */
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-stat-card {
+  min-height: 185px;
+  position: relative;
+  padding: 25px;
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  border-radius: 17px;
+  color: white;
+  background: linear-gradient(
+    145deg,
+    rgba(22, 27, 48, 0.85),
+    rgba(13, 16, 32, 0.9)
+  );
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  animation: adminCardIn 0.5s both;
+  transition: transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+@keyframes adminCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-stat-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(96, 165, 250, 0.4);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+}
+
+.admin-stat-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  border-radius: 13px;
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.12);
+}
+
+.admin-stat-arrow {
+  position: absolute;
+  top: 25px;
+  right: 25px;
+  color: #64748b;
+  font-size: 20px;
+  transition: 0.25s ease;
+}
+
+.admin-stat-card:hover .admin-stat-arrow {
+  color: #93c5fd;
+  transform: translate(3px, -3px);
+}
+
+.admin-stat-card h3 {
+  margin: 20px 0 7px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.admin-stat-card p {
+  margin: 0;
+  color: #929db2;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.admin-stat-link {
+  display: inline-flex;
+  gap: 8px;
+  margin-top: 17px;
+  color: #93c5fd;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* =====================================================
+   MANAGER COMPONENTS
+===================================================== */
+
+.admin-content .skills-manager,
+.admin-content .certificates-manager,
+.admin-content .internships-manager,
+.admin-content .projects-manager {
+  width: 100%;
+  color: var(--admin-text);
+}
+
+/* Manager panels */
+
+.admin-content .admin-panel,
+.admin-content .skills-form,
+.admin-content .skills-list,
+.admin-content .manager-card,
+.admin-content .certificate-form,
+.admin-content .internship-form,
+.admin-content .project-form {
+  border: 1px solid var(--admin-border);
+  border-radius: 17px;
+  background: var(--admin-card);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.13);
+  backdrop-filter: blur(16px);
+}
+
+.admin-content .skills-form,
+.admin-content .certificate-form,
+.admin-content .internship-form,
+.admin-content .project-form {
+  padding: 25px;
+  margin: 20px 0 28px;
+}
+
+.admin-content .skills-list {
+  padding: 24px;
+  margin-top: 20px;
+}
+
+/* Manager headings */
+
+.admin-content h1,
+.admin-content h2,
+.admin-content h3,
+.admin-content h4 {
+  color: #f1f5f9;
+}
+
+.admin-content p {
+  line-height: 1.7;
+}
+
+/* Form labels */
+
+.admin-content label {
+  display: block;
+  margin-bottom: 8px;
+  color: #aab5c9;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Inputs */
+
+.admin-content input,
+.admin-content select,
+.admin-content textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 10px;
+  outline: none;
+  color: #f1f5f9;
+  background: rgba(5, 8, 20, 0.78);
+  font-family: inherit;
+  font-size: 12px;
+  transition: all 0.25s ease;
+}
+
+.admin-content input:focus,
+.admin-content select:focus,
+.admin-content textarea:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.11);
+}
+
+.admin-content input::placeholder,
+.admin-content textarea::placeholder {
+  color: #65718a;
+}
+
+.admin-content select option {
+  color: white;
+  background: #111426;
+}
+
+.admin-content textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+/* Buttons */
+
+.admin-content button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.admin-content button:not(.admin-menu-item):not(.admin-stat-card) {
+  transition: all 0.22s ease;
+}
+
+/* Generic item cards */
+
+.admin-content .skill-card,
+.admin-content .certificate-card,
+.admin-content .internship-card,
+.admin-content .project-card,
+.admin-content .skill-item,
+.admin-content .manager-item {
+  border: 1px solid var(--admin-border);
+  border-radius: 13px;
+  background: rgba(21, 26, 46, 0.75);
+  transition: all 0.25s ease;
+}
+
+.admin-content .skill-card:hover,
+.admin-content .certificate-card:hover,
+.admin-content .internship-card:hover,
+.admin-content .project-card:hover,
+.admin-content .skill-item:hover,
+.admin-content .manager-item:hover {
+  border-color: rgba(96, 165, 250, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Skill progress bar */
+
+.admin-content input[type="range"] {
+  min-height: 7px;
+  padding: 0;
+  accent-color: #60a5fa;
+  cursor: pointer;
+}
+
+/* Checkbox */
+
+.admin-content input[type="checkbox"] {
+  width: 17px;
+  min-height: 17px;
+  accent-color: #60a5fa;
+}
+
+/* Image preview */
+
+.admin-content img {
+  max-width: 100%;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+/* =====================================================
+   LOADING SCREEN
+===================================================== */
+
+.admin-loading {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 17px;
+  color: #a5b4fc;
+  background: #070812;
+  font-family: "Manrope", sans-serif;
+}
+
+.admin-loading p {
+  color: #94a3b8;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.admin-spinner {
+  width: 35px;
+  height: 35px;
+  animation: adminSpin 1s linear infinite;
+}
+
+@keyframes adminSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =====================================================
+   RESPONSIVE — TABLET
+===================================================== */
+
+@media (max-width: 1050px) {
+  .admin-sidebar {
+    width: 230px;
+    min-width: 230px;
+    padding-inline: 14px;
+  }
+
+  .admin-content {
+    padding: 30px 25px 55px;
+  }
+
+  .admin-topbar {
+    padding-inline: 25px;
+  }
+
+  .admin-welcome-decoration {
+    right: 10px;
+    opacity: 0.6;
+  }
+}
+
+/* =====================================================
+   RESPONSIVE — MOBILE
+===================================================== */
+
+@media (max-width: 700px) {
+  .admin-dashboard {
+    display: block;
+  }
+
+  .admin-sidebar {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    position: relative;
+    padding: 17px 15px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--admin-border);
+  }
+
+  .admin-brand {
+    padding: 0 3px 16px;
+  }
+
+  .admin-brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .admin-navigation {
+    display: flex;
+    flex-direction: row;
+    gap: 7px;
+    padding: 3px 0 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .admin-navigation::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-menu-item {
+    width: auto;
+    min-width: max-content;
+    min-height: 40px;
+    gap: 7px;
+    padding: 0 11px;
+    font-size: 10px;
+  }
+
+  .admin-menu-item svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .admin-active-indicator {
+    width: 20px;
+    height: 3px;
+    top: auto;
+    right: auto;
+    bottom: -1px;
+    left: 50%;
+    border-radius: 5px;
+    transform: translateX(-50%);
+  }
+
+  .admin-sidebar-label,
+  .admin-sidebar-bottom {
+    display: none;
+  }
+
+  .admin-main {
+    min-height: calc(100vh - 120px);
+  }
+
+  .admin-topbar {
+    height: 60px;
+    padding: 0 17px;
+  }
+
+  .admin-status {
+    display: none;
+  }
+
+  .admin-topbar-avatar {
+    width: 33px;
+    height: 33px;
+  }
+
+  .admin-content {
+    padding: 23px 15px 45px;
+  }
+
+  .admin-welcome {
+    min-height: 250px;
+    padding: 27px 22px;
+    border-radius: 17px;
+  }
+
+  .admin-welcome h2 {
+    max-width: 360px;
+    font-size: 27px;
+  }
+
+  .admin-welcome-content > p {
+    max-width: 330px;
+    font-size: 11px;
+  }
+
+  .admin-welcome-decoration {
+    right: -100px;
+    opacity: 0.19;
+  }
+
+  .admin-section-heading {
+    margin-top: 31px;
+  }
+
+  .admin-section-heading h2 {
+    font-size: 18px;
+  }
+
+  .admin-stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .admin-stat-card {
+    min-height: 160px;
+    padding: 19px;
+  }
+
+  .admin-content .skills-form,
+  .admin-content .certificate-form,
+  .admin-content .internship-form,
+  .admin-content .project-form,
+  .admin-content .skills-list {
+    padding: 17px;
+  }
+}
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 380px) {
+  .admin-menu-item {
+    padding: 0 9px;
+    font-size: 9px;
+  }
+
+  .admin-brand h2 {
+    font-size: 14px;
+  }
+
+  .admin-welcome h2 {
+    font-size: 23px;
+  }
+}
+
+/* =====================================================
+   ACCESSIBILITY
+===================================================== */
+
+.admin-dashboard button:focus-visible,
+.admin-dashboard input:focus-visible,
+.admin-dashboard select:focus-visible,
+.admin-dashboard textarea:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-dashboard *,
+  .admin-dashboard *::before,
+  .admin-dashboard *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* =========================================
+   ARCHITVERSE — ALL ADMIN MANAGERS
+========================================= */
+
+/* Manager container */
+
+.admin-content .skills-manager {
+  width: 100%;
+  color: #f1f5f9;
+}
+
+/* Page heading */
+
+.admin-content .admin-page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+.admin-content .admin-page-heading h1,
+.admin-content .admin-page-heading h2 {
+  margin: 8px 0;
+  color: #f8fafc;
+  font-size: clamp(23px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.admin-content .admin-page-heading p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.admin-content .skills-total {
+  padding: 9px 15px;
+  border: 1px solid rgba(96, 165, 250, 0.25);
+  border-radius: 30px;
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.10);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Manager grid */
+
+.admin-content .skills-manager-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: 22px;
+  width: 100%;
+}
+
+/* Panels */
+
+.admin-content .admin-panel {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    rgba(20, 27, 48, 0.92),
+    rgba(12, 16, 32, 0.95)
+  );
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(18px);
+}
+
+.admin-content .admin-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 23px;
+}
+
+.admin-content .admin-panel-heading h2,
+.admin-content .admin-panel-heading h3 {
+  margin: 0;
+  color: #f1f5f9;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.admin-content .admin-panel-heading p {
+  margin: 6px 0 0;
+  color: #8490a8;
+  font-size: 11px;
+}
+
+/* Form layout */
+
+.admin-content .skills-form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.admin-content .skills-form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-content .skills-form label {
+  color: #aebbd0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-content .skills-form input,
+.admin-content .skills-form select,
+.admin-content .skills-form textarea {
+  width: 100%;
+  min-height: 45px;
+  padding: 12px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 10px;
+  outline: none;
+  color: #f1f5f9;
+  background: rgba(5, 9, 22, 0.8);
+  font-family: inherit;
+  font-size: 12px;
+  transition: 0.25s ease;
+}
+
+.admin-content .skills-form input:focus,
+.admin-content .skills-form select:focus,
+.admin-content .skills-form textarea:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+}
+
+.admin-content .skills-form input::placeholder,
+.admin-content .skills-form textarea::placeholder {
+  color: #65718a;
+}
+
+/* Range slider */
+
+.admin-content .skills-form input[type="range"] {
+  min-height: 8px;
+  padding: 0;
+  accent-color: #60a5fa;
+  cursor: pointer;
+}
+
+/* Primary buttons */
+
+.admin-content .admin-primary-button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 19px;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  border-radius: 10px;
+  color: white;
+  background: linear-gradient(110deg, #2563eb, #6366f1);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.18);
+  transition: 0.25s ease;
+}
+
+.admin-content .admin-primary-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(59, 130, 246, 0.3);
+}
+
+.admin-content .admin-primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Skill / certificate / internship list */
+
+.admin-content .skills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.admin-content .skill-admin-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 17px;
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  border-radius: 13px;
+  background: rgba(25, 32, 54, 0.75);
+  transition: 0.25s ease;
+}
+
+.admin-content .skill-admin-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(96, 165, 250, 0.35);
+  background: rgba(30, 41, 66, 0.85);
+}
+
+.admin-content .skill-admin-info {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.admin-content .skill-admin-icon {
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  border-radius: 12px;
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.12);
+}
+
+.admin-content .skill-admin-info h3,
+.admin-content .skill-admin-info h4 {
+  margin: 0 0 5px;
+  color: #f1f5f9;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.admin-content .skill-admin-info p {
+  margin: 0;
+  color: #8793a9;
+  font-size: 11px;
+}
+
+/* Certificate and internship details */
+
+.admin-content .certificate-admin-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.admin-content .certificate-admin-details span {
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* Action buttons */
+
+.admin-content .skill-admin-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.admin-content .icon-button,
+.admin-content .delete-button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 9px;
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.09);
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.admin-content .icon-button:hover {
+  color: white;
+  background: rgba(59, 130, 246, 0.25);
+}
+
+.admin-content .delete-button {
+  color: #fb7185;
+  background: rgba(244, 63, 94, 0.08);
+}
+
+.admin-content .delete-button:hover {
+  color: white;
+  background: rgba(244, 63, 94, 0.25);
+}
+
+/* Alerts */
+
+.admin-content .admin-alert {
+  padding: 13px 16px;
+  margin-bottom: 18px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-content .admin-alert.error {
+  border: 1px solid rgba(248, 113, 113, 0.25);
+  color: #fca5a5;
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.admin-content .admin-alert.success {
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.08);
+}
+
+/* Empty states */
+
+.admin-content .admin-empty {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 25px;
+  border: 1px dashed rgba(148, 163, 184, 0.2);
+  border-radius: 13px;
+  color: #8290a8;
+  text-align: center;
+}
+
+.admin-content .admin-empty p {
+  margin: 0;
+  font-size: 12px;
+}
+
+/* Loading */
+
+.admin-content .admin-loading {
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #93c5fd;
+  background: transparent;
+}
+
+.admin-content .spin {
+  animation: adminSpin 1s linear infinite;
+}
+
+/* =========================================
+   RESPONSIVE MANAGER LAYOUT
+========================================= */
+
+@media (max-width: 950px) {
+  .admin-content .skills-manager-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-content .admin-panel {
+    padding: 17px;
+  }
+
+  .admin-content .admin-page-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-content .skill-admin-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .admin-content .skill-admin-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .admin-content .admin-primary-button {
+    width: 100%;
+  }
+}
+/* ==========================================
+   ARCHITVERSE — PROJECTS MANAGER
+========================================== */
+
+.admin-content .projects-manager {
+  width: 100%;
+  color: #f1f5f9;
+}
+
+/* Project form and list layout */
+
+.admin-content .projects-manager .skills-manager-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.35fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.admin-content .projects-manager .admin-panel {
+  min-width: 0;
+  padding: 25px;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 19px;
+  background: linear-gradient(
+    145deg,
+    rgba(20, 27, 48, 0.94),
+    rgba(11, 15, 31, 0.96)
+  );
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(20px);
+}
+
+/* Panel heading */
+
+.admin-content .projects-manager .admin-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 24px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.admin-content .projects-manager .admin-panel-heading h2 {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* Project form */
+
+.admin-content .projects-manager .skills-form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.admin-content .projects-manager .skills-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #bac5d8;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-content .projects-manager .skills-form input,
+.admin-content .projects-manager .skills-form select,
+.admin-content .projects-manager .skills-form textarea {
+  width: 100%;
+  min-height: 45px;
+  padding: 12px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 10px;
+  outline: none;
+  color: #f1f5f9;
+  background: rgba(5, 9, 22, 0.85);
+  font-family: inherit;
+  font-size: 12px;
+  transition: all 0.25s ease;
+}
+
+.admin-content .projects-manager .skills-form textarea {
+  min-height: 125px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.admin-content .projects-manager .skills-form input:focus,
+.admin-content .projects-manager .skills-form select:focus,
+.admin-content .projects-manager .skills-form textarea:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+}
+
+.admin-content .projects-manager .skills-form input::placeholder,
+.admin-content .projects-manager .skills-form textarea::placeholder {
+  color: #64718a;
+}
+
+.admin-content .projects-manager .skills-form select option {
+  color: white;
+  background: #111426;
+}
+
+.admin-content .projects-manager .skills-form small {
+  color: #77849c;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* Project image preview */
+
+.admin-content .projects-manager .project-image-preview {
+  width: 100%;
+  height: 175px;
+  overflow: hidden;
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  border-radius: 12px;
+  background: #090d1b;
+}
+
+.admin-content .projects-manager .project-image-preview img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* Featured toggle */
+
+.admin-content .projects-manager .skills-form label.project-featured-toggle {
+  min-height: 50px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid rgba(251, 191, 36, 0.17);
+  border-radius: 11px;
+  color: #fcd34d;
+  background: rgba(251, 191, 36, 0.06);
+  cursor: pointer;
+}
+
+.admin-content .projects-manager .project-featured-toggle input {
+  width: 17px;
+  min-height: 17px;
+  margin: 0;
+  accent-color: #fbbf24;
+}
+
+/* Main button */
+
+.admin-content .projects-manager .admin-primary-button {
+  width: 100%;
+  min-height: 47px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 5px;
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  border-radius: 11px;
+  color: white;
+  background: linear-gradient(110deg, #2563eb, #6366f1, #7c3aed);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 7px 22px rgba(59, 130, 246, 0.2);
+  transition: 0.25s ease;
+}
+
+.admin-content .projects-manager .admin-primary-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(59, 130, 246, 0.35);
+}
+
+.admin-content .projects-manager .admin-primary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Refresh and icon buttons */
+
+.admin-content .projects-manager .icon-button {
+  width: 37px;
+  height: 37px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(96, 165, 250, 0.18);
+  border-radius: 10px;
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.09);
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.admin-content .projects-manager .icon-button:hover {
+  color: white;
+  border-color: rgba(96, 165, 250, 0.4);
+  background: rgba(59, 130, 246, 0.2);
+  transform: translateY(-2px);
+}
+
+.admin-content .projects-manager .icon-button.delete-button {
+  color: #fb7185;
+  border-color: rgba(248, 113, 133, 0.17);
+  background: rgba(244, 63, 94, 0.08);
+}
+
+.admin-content .projects-manager .icon-button.delete-button:hover {
+  color: white;
+  background: rgba(244, 63, 94, 0.25);
+}
+
+/* Project list */
+
+.admin-content .projects-manager .skills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Project card */
+
+.admin-content .projects-manager .project-admin-card {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 105px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 15px;
+  padding: 15px;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 15px;
+  background: linear-gradient(
+    145deg,
+    rgba(25, 32, 54, 0.86),
+    rgba(14, 19, 37, 0.92)
+  );
+  transition: 0.3s ease;
+}
+
+.admin-content .projects-manager .project-admin-card:hover {
+  border-color: rgba(96, 165, 250, 0.35);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Project thumbnail */
+
+.admin-content .projects-manager .project-admin-image {
+  width: 105px;
+  height: 95px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(96, 165, 250, 0.16);
+  border-radius: 11px;
+  color: #93c5fd;
+  background: linear-gradient(135deg, #172554, #312e81);
+}
+
+.admin-content .projects-manager .project-admin-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* Project details */
+
+.admin-content .projects-manager .skill-admin-info {
+  min-width: 0;
+  display: block;
+}
+
+.admin-content .projects-manager .skill-admin-info h3 {
+  margin: 9px 0 5px;
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.admin-content .projects-manager .skill-admin-info p {
+  margin: 0 0 10px;
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* Category and featured badges */
+
+.admin-content .projects-manager .project-admin-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.admin-content .projects-manager .project-admin-badges > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 1px solid rgba(96, 165, 250, 0.18);
+  border-radius: 30px;
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.09);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.admin-content .projects-manager .project-admin-badges .featured-badge {
+  border-color: rgba(251, 191, 36, 0.2);
+  color: #fcd34d;
+  background: rgba(251, 191, 36, 0.08);
+}
+
+/* Technology tags */
+
+.admin-content .projects-manager .project-admin-technologies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 11px;
+}
+
+.admin-content .projects-manager .project-admin-technologies span {
+  padding: 5px 8px;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 6px;
+  color: #aebbd0;
+  background: rgba(148, 163, 184, 0.06);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+/* Project metadata and links */
+
+.admin-content .projects-manager .certificate-admin-details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 13px;
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.admin-content .projects-manager .certificate-admin-details span {
+  color: #8190a8;
+  font-size: 9px;
+}
+
+.admin-content .projects-manager .certificate-admin-details a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #93c5fd;
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.admin-content .projects-manager .certificate-admin-details a:hover {
+  color: white;
+}
+
+/* GitHub text icon */
+
+.admin-content .projects-manager .github-text-icon {
+  display: inline-grid;
+  width: 19px;
+  height: 19px;
+  place-items: center;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 50%;
+  color: #e2e8f0 !important;
+  background: rgba(148, 163, 184, 0.1);
+  font-size: 8px !important;
+  font-weight: 800;
+}
+
+/* Action buttons */
+
+.admin-content .projects-manager .skill-admin-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Alerts */
+
+.admin-content .projects-manager .admin-alert {
+  padding: 13px 16px;
+  margin-bottom: 18px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.admin-content .projects-manager .admin-alert.error {
+  border: 1px solid rgba(248, 113, 113, 0.25);
+  color: #fca5a5;
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.admin-content .projects-manager .admin-alert.success {
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.08);
+}
+
+/* Empty state */
+
+.admin-content .projects-manager .admin-empty {
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 25px;
+  border: 1px dashed rgba(148, 163, 184, 0.2);
+  border-radius: 14px;
+  color: #93c5fd;
+  text-align: center;
+}
+
+.admin-content .projects-manager .admin-empty p {
+  margin: 0;
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-content .projects-manager .admin-empty span {
+  color: #8793a9;
+  font-size: 11px;
+}
+
+/* Loading spinner */
+
+.admin-content .projects-manager .spin {
+  animation: adminSpin 1s linear infinite;
+}
+
+/* ==========================================
+   PROJECTS RESPONSIVE
+========================================== */
+
+@media (max-width: 1150px) {
+  .admin-content .projects-manager .skills-manager-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-content .projects-manager .admin-panel {
+    padding: 17px;
+  }
+
+  .admin-content .projects-manager .project-admin-card {
+    grid-template-columns: 75px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .admin-content .projects-manager .project-admin-image {
+    width: 75px;
+    height: 75px;
+  }
+
+  .admin-content .projects-manager .skill-admin-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    padding-top: 10px;
+    border-top: 1px solid rgba(148, 163, 184, 0.1);
+  }
+
+  .admin-content .projects-manager .admin-page-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-content .projects-manager .skills-form {
+    gap: 14px;
+  }
+}
+/* =========================================
+   INTERNSHIPS MANAGER
+========================================= */
+
+.admin-main .skills-manager {
+  width: 100%;
+  min-width: 0;
+  padding: 28px;
+  color: #e5e7eb;
+}
+
+.admin-main .admin-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.admin-main .admin-page-heading h1 {
+  margin: 8px 0;
+  color: #f8fafc;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.admin-main .admin-page-heading p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.admin-main .admin-eyebrow {
+  color: #38bdf8;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.admin-main .skills-total {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 14px;
+  background: rgba(56, 189, 248, 0.08);
+  color: #7dd3fc;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* GRID */
+
+.admin-main .skills-manager-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 22px;
+}
+
+/* PANELS */
+
+.admin-main .admin-panel {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 22px;
+  background:
+    linear-gradient(145deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.82));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(18px);
+}
+
+.admin-main .admin-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.admin-main .admin-panel-heading h2 {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 1.05rem;
+  font-weight: 750;
+}
+
+.admin-main .admin-panel-heading > span {
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+
+/* FORM */
+
+.admin-main .skills-form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.admin-main .skills-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.admin-main .skills-form input,
+.admin-main .skills-form select,
+.admin-main .skills-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 12px;
+  outline: none;
+  background: rgba(2, 6, 23, 0.55);
+  color: #f8fafc;
+  font: inherit;
+  font-size: 0.85rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-main .skills-form input,
+.admin-main .skills-form select {
+  min-height: 45px;
+}
+
+.admin-main .skills-form textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.admin-main .skills-form input::placeholder,
+.admin-main .skills-form textarea::placeholder {
+  color: #64748b;
+}
+
+.admin-main .skills-form input:focus,
+.admin-main .skills-form select:focus,
+.admin-main .skills-form textarea:focus {
+  border-color: rgba(56, 189, 248, 0.75);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
+}
+
+.admin-main .skills-form select option {
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+/* PRIMARY BUTTON */
+
+.admin-main .admin-primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 47px;
+  margin-top: 5px;
+  padding: 12px 18px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 13px;
+  background: linear-gradient(110deg, #0284c7, #6366f1);
+  color: white;
+  font-size: 0.86rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-main .admin-primary-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+  box-shadow: 0 10px 28px rgba(14, 165, 233, 0.2);
+}
+
+.admin-main .admin-primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* INTERNSHIP LIST */
+
+.admin-main .skills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.admin-main .skill-admin-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.52);
+  transition: border-color 0.25s ease, transform 0.25s ease, background 0.25s ease;
+}
+
+.admin-main .skill-admin-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.35);
+  background: rgba(30, 41, 59, 0.68);
+}
+
+.admin-main .skill-admin-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-main .skill-admin-icon {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 13px;
+  background: rgba(56, 189, 248, 0.1);
+  color: #7dd3fc;
+}
+
+.admin-main .skill-admin-info h3 {
+  margin: 2px 0 5px;
+  color: #f8fafc;
+  font-size: 0.92rem;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.admin-main .skill-admin-info > div:last-child > span {
+  color: #94a3b8;
+  font-size: 0.82rem;
+}
+
+/* INTERNSHIP DETAILS */
+
+.admin-main .certificate-admin-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 13px;
+  margin-top: 12px;
+}
+
+.admin-main .certificate-admin-details > span {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.06);
+  color: #cbd5e1;
+  font-size: 0.7rem;
+}
+
+.admin-main .certificate-admin-details a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #38bdf8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.admin-main .certificate-admin-details a:hover {
+  color: #a5f3fc;
+}
+
+/* ACTION BUTTONS */
+
+.admin-main .skill-admin-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.admin-main .icon-button {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(148, 163, 184, 0.17);
+  border-radius: 10px;
+  background: rgba(148, 163, 184, 0.07);
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-main .icon-button:hover {
+  border-color: rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.12);
+  color: #7dd3fc;
+}
+
+.admin-main .icon-button.delete-button:hover {
+  border-color: rgba(248, 113, 113, 0.4);
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+}
+
+/* ALERTS */
+
+.admin-main .admin-alert {
+  margin-bottom: 18px;
+  padding: 13px 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+
+.admin-main .admin-alert.error {
+  border-color: rgba(248, 113, 113, 0.25);
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+}
+
+.admin-main .admin-alert.success {
+  border-color: rgba(74, 222, 128, 0.25);
+  background: rgba(34, 197, 94, 0.1);
+  color: #86efac;
+}
+
+/* LOADING / EMPTY STATES */
+
+.admin-main .admin-loading,
+.admin-main .admin-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 220px;
+  color: #94a3b8;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.admin-main .admin-empty svg {
+  color: #38bdf8;
+}
+
+.admin-main .admin-empty p {
+  margin: 0;
+  color: #e2e8f0;
+  font-weight: 700;
+}
+
+.admin-main .admin-empty span {
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+/* ANIMATIONS */
+
+.admin-main .spin {
+  animation: admin-spin 1s linear infinite;
+}
+
+@keyframes admin-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+  .admin-main .skills-manager-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .admin-main .skills-manager {
+    padding: 18px 14px;
+  }
+
+  .admin-main .admin-page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .admin-main .admin-panel {
+    padding: 17px;
+    border-radius: 17px;
+  }
+
+  .admin-main .skill-admin-card {
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .admin-main .skill-admin-actions {
+    align-self: flex-end;
+  }
+
+  .admin-main .certificate-admin-details {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 420px) {
+  .admin-main .skills-manager {
+    padding: 14px 10px;
+  }
+
+  .admin-main .admin-panel {
+    padding: 14px;
+  }
+
+  .admin-main .skill-admin-info {
+    gap: 10px;
+  }
+
+  .admin-main .skill-admin-icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+}
+/* =========================================
+   CERTIFICATES MANAGER
+========================================= */
+
+.admin-main .skills-manager:has(.admin-page-heading h1) {
+  animation: certificate-page-enter 0.45s ease both;
+}
+
+@keyframes certificate-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* CERTIFICATE HEADER */
+
+.admin-main .skills-total:has(svg.lucide-award) {
+  border-color: rgba(168, 85, 247, 0.25);
+  background: rgba(168, 85, 247, 0.09);
+  color: #c4b5fd;
+}
+
+.admin-main .skills-total:has(svg.lucide-award) svg {
+  color: #a78bfa;
+}
+
+/* CERTIFICATE FORM */
+
+.admin-main .skills-form-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-main .skills-form-panel::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, #8b5cf6, #38bdf8, transparent);
+  content: "";
+}
+
+.admin-main .skills-form-panel .admin-panel-heading h2 {
+  letter-spacing: -0.02em;
+}
+
+/* CERTIFICATE LIST */
+
+.admin-main .skills-list-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-main .skills-list-panel .admin-panel-heading > span {
+  padding: 6px 10px;
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  border-radius: 9px;
+  background: rgba(168, 85, 247, 0.08);
+  color: #c4b5fd;
+  font-weight: 700;
+}
+
+/* CERTIFICATE CARD */
+
+.admin-main .skills-list .skill-admin-card {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(168, 85, 247, 0.13);
+}
+
+.admin-main .skills-list .skill-admin-card::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: linear-gradient(180deg, #a78bfa, #38bdf8);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  content: "";
+}
+
+.admin-main .skills-list .skill-admin-card:hover::before {
+  opacity: 1;
+}
+
+/* AWARD ICON */
+
+.admin-main .skills-list .skill-admin-icon {
+  border-color: rgba(168, 85, 247, 0.24);
+  background: linear-gradient(
+    145deg,
+    rgba(139, 92, 246, 0.2),
+    rgba(56, 189, 248, 0.08)
+  );
+  color: #c4b5fd;
+  box-shadow: 0 5px 20px rgba(139, 92, 246, 0.08);
+}
+
+/* CERTIFICATE TITLE */
+
+.admin-main .skills-list .skill-admin-info h3 {
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+}
+
+/* CERTIFICATE DETAILS */
+
+.admin-main .certificate-admin-details {
+  margin-top: 13px;
+  gap: 8px;
+}
+
+.admin-main .certificate-admin-details > span {
+  border-color: rgba(168, 85, 247, 0.14);
+  background: rgba(139, 92, 246, 0.07);
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.admin-main .certificate-admin-details a {
+  padding: 5px 9px;
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.07);
+}
+
+.admin-main .certificate-admin-details a:hover {
+  border-color: rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.13);
+}
+
+/* CERTIFICATE ACTIONS */
+
+.admin-main .skills-list .skill-admin-actions {
+  padding-top: 2px;
+}
+
+/* CERTIFICATE EMPTY STATE */
+
+.admin-main .skills-list-panel .admin-empty > svg {
+  width: 48px;
+  height: 48px;
+  padding: 11px;
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  border-radius: 15px;
+  background: rgba(139, 92, 246, 0.1);
+  color: #c4b5fd;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+  .admin-main .skills-list .skill-admin-card {
+    padding: 15px;
+  }
+
+  .admin-main .skills-list .skill-admin-info {
+    width: 100%;
+  }
+
+  .admin-main .certificate-admin-details {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 420px) {
+  .admin-main .skills-list .skill-admin-card {
+    gap: 12px;
+  }
+
+  .admin-main .skills-list .skill-admin-info h3 {
+    font-size: 0.85rem;
+  }
+
+  .admin-main .certificate-admin-details > span,
+  .admin-main .certificate-admin-details a {
+    font-size: 0.67rem;
+  }
+}
+/* =========================================
+   ARCHITVERSE — ADMIN LOGIN
+========================================= */
+
+.admin-login-page {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 30px 18px;
+  background:
+    radial-gradient(ellipse at 15% 15%, rgba(56, 189, 248, 0.12), transparent 40%),
+    radial-gradient(ellipse at 85% 85%, rgba(139, 92, 246, 0.13), transparent 40%),
+    #050510;
+  color: #f8fafc;
+}
+
+/* Background ambient lights */
+
+.admin-login-page::before,
+.admin-login-page::after {
+  position: absolute;
+  z-index: -1;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.22;
+  pointer-events: none;
+  content: "";
+  animation: admin-login-float 10s ease-in-out infinite alternate;
+}
+
+.admin-login-page::before {
+  top: -180px;
+  left: -150px;
+  background: #0ea5e9;
+}
+
+.admin-login-page::after {
+  right: -150px;
+  bottom: -190px;
+  background: #7c3aed;
+  animation-delay: -5s;
+}
+
+@keyframes admin-login-float {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(45px, 35px, 0) scale(1.15);
+  }
+}
+
+/* Login card */
+
+.admin-login-card {
+  position: relative;
+  width: min(100%, 440px);
+  padding: 42px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 26px;
+  background: linear-gradient(
+    145deg,
+    rgba(30, 41, 59, 0.78),
+    rgba(8, 15, 32, 0.88)
+  );
+  box-shadow:
+    0 30px 100px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  animation: admin-login-enter 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.admin-login-card::before {
+  position: absolute;
+  top: 0;
+  left: 10%;
+  width: 80%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(56, 189, 248, 0.8),
+    rgba(168, 85, 247, 0.8),
+    transparent
+  );
+  content: "";
+}
+
+@keyframes admin-login-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Icon */
+
+.admin-login-icon {
+  display: grid;
+  width: 66px;
+  height: 66px;
+  margin-bottom: 25px;
+  place-items: center;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 19px;
+  background: linear-gradient(
+    145deg,
+    rgba(56, 189, 248, 0.2),
+    rgba(139, 92, 246, 0.15)
+  );
+  color: #7dd3fc;
+  box-shadow: 0 10px 35px rgba(56, 189, 248, 0.1);
+}
+
+/* Heading */
+
+.admin-login-eyebrow {
+  display: inline-block;
+  margin-bottom: 13px;
+  color: #7dd3fc;
+  font-family: "DM Mono", monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.admin-login-card h1 {
+  margin: 0;
+  color: #f8fafc;
+  font-size: clamp(2rem, 6vw, 2.45rem);
+  font-weight: 850;
+  letter-spacing: -0.055em;
+}
+
+.admin-login-card > p {
+  margin: 12px 0 30px;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+/* Form */
+
+.admin-login-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.admin-login-card form > label {
+  margin-top: 8px;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+/* Input wrapper */
+
+.admin-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 53px;
+  padding: 0 15px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 13px;
+  background: rgba(2, 6, 23, 0.52);
+  color: #64748b;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.admin-input-wrapper:focus-within {
+  border-color: rgba(56, 189, 248, 0.75);
+  background: rgba(2, 6, 23, 0.8);
+  color: #7dd3fc;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.09);
+}
+
+.admin-input-wrapper input {
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #f8fafc;
+  font: inherit;
+  font-size: 0.87rem;
+}
+
+.admin-input-wrapper input::placeholder {
+  color: #64748b;
+}
+
+.admin-input-wrapper input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Error message */
+
+.admin-login-error {
+  margin: 7px 0;
+  padding: 13px 14px;
+  border: 1px solid rgba(248, 113, 113, 0.25);
+  border-radius: 11px;
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+/* Login button */
+
+.admin-login-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 53px;
+  margin-top: 15px;
+  padding: 13px 18px;
+  border: 1px solid rgba(125, 211, 252, 0.3);
+  border-radius: 13px;
+  background: linear-gradient(105deg, #0284c7, #4f46e5);
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+
+.admin-login-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+  box-shadow: 0 12px 32px rgba(59, 130, 246, 0.25);
+}
+
+.admin-login-button:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
+
+.admin-login-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Spinner */
+
+.admin-spinner {
+  animation: admin-login-spin 1s linear infinite;
+}
+
+@keyframes admin-login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Footer */
+
+.admin-login-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  color: #64748b;
+  font-size: 0.69rem;
+  letter-spacing: 0.02em;
+}
+
+/* Mobile */
+
+@media (max-width: 520px) {
+  .admin-login-page {
+    padding: 20px 15px;
+  }
+
+  .admin-login-card {
+    padding: 29px 23px;
+    border-radius: 21px;
+  }
+
+  .admin-login-icon {
+    width: 58px;
+    height: 58px;
+    margin-bottom: 21px;
+  }
+
+  .admin-login-card > p {
+    margin-bottom: 24px;
+  }
+}
+
+@media (max-width: 360px) {
+  .admin-login-card {
+    padding: 25px 18px;
+  }
+
+  .admin-login-eyebrow {
+    font-size: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-login-card,
+  .admin-login-page::before,
+  .admin-login-page::after {
+    animation: none;
+  }
+
+  .admin-login-button,
+  .admin-input-wrapper {
+    transition: none;
+  }
+}
+```css
+/* =========================================================
+   ARCHITVERSE — PREMIUM ADMIN UI UPGRADE
+   Add this entire section at the END of your existing CSS.
+   Existing functionality and selectors are preserved.
+========================================================= */
+
+:root {
+  --av-bg: #080b14;
+  --av-surface: rgba(17, 24, 39, 0.78);
+  --av-surface-hover: rgba(30, 41, 59, 0.9);
+  --av-border: rgba(148, 163, 184, 0.13);
+  --av-text: #f1f5f9;
+  --av-muted: #94a3b8;
+  --av-primary: #8b5cf6;
+  --av-secondary: #06b6d4;
+  --av-success: #10b981;
+  --av-danger: #f43f5e;
+  --av-radius: 18px;
+  --av-shadow: 0 20px 60px rgba(0, 0, 0, 0.28);
+  --av-transition: 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- GLOBAL ADMIN BACKGROUND ---------- */
+
+.admin-dashboard,
+.admin-login-page {
+  background:
+    radial-gradient(ellipse at 10% 10%, rgba(139, 92, 246, 0.13), transparent 35%),
+    radial-gradient(ellipse at 90% 85%, rgba(6, 182, 212, 0.09), transparent 35%),
+    var(--av-bg);
+  color: var(--av-text);
+}
+
+.admin-dashboard {
+  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+}
+
+.admin-dashboard::before,
+.admin-login-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+/* ---------- SIDEBAR ---------- */
+
+.admin-sidebar {
+  background: rgba(10, 15, 27, 0.92);
+  border-right: 1px solid var(--av-border);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 10px 0 40px rgba(0, 0, 0, 0.12);
+}
+
+.admin-sidebar * {
+  transition:
+    color var(--av-transition),
+    background var(--av-transition),
+    border-color var(--av-transition),
+    transform var(--av-transition);
+}
+
+.admin-menu-item {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--av-muted);
+  transition: var(--av-transition);
+}
+
+.admin-menu-item:hover {
+  color: #fff;
+  background: rgba(139, 92, 246, 0.11);
+  border-color: rgba(139, 92, 246, 0.18);
+  transform: translateX(4px);
+}
+
+.admin-menu-item.active,
+.admin-menu-item[aria-current="page"] {
+  color: #fff;
+  background: linear-gradient(
+    110deg,
+    rgba(139, 92, 246, 0.24),
+    rgba(6, 182, 212, 0.09)
+  );
+  border-color: rgba(139, 92, 246, 0.25);
+  box-shadow: inset 3px 0 0 var(--av-primary);
+}
+
+.admin-menu-item.active svg {
+  color: #c4b5fd;
+}
+
+/* ---------- TOPBAR ---------- */
+
+.admin-topbar {
+  background: rgba(8, 11, 20, 0.78);
+  border-bottom: 1px solid var(--av-border);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.admin-topbar h1,
+.admin-topbar h2 {
+  color: var(--av-text);
+  letter-spacing: -0.035em;
+}
+
+/* ---------- MAIN CONTENT ---------- */
+
+.admin-content {
+  animation: avFadeUp 650ms ease both;
+}
+
+.admin-welcome {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(6, 182, 212, 0.18), transparent 30%),
+    linear-gradient(120deg, rgba(139, 92, 246, 0.18), rgba(17, 24, 39, 0.88));
+  box-shadow: var(--av-shadow);
+}
+
+.admin-welcome::after {
+  content: "";
+  position: absolute;
+  top: -100%;
+  left: -40%;
+  width: 35%;
+  height: 300%;
+  transform: rotate(25deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.045),
+    transparent
+  );
+  animation: avShimmer 8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ---------- STAT CARDS ---------- */
+
+.admin-stat-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--av-border);
+  border-radius: var(--av-radius);
+  background: linear-gradient(
+    145deg,
+    rgba(30, 41, 59, 0.72),
+    rgba(15, 23, 42, 0.82)
+  );
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(16px);
+  transition:
+    transform var(--av-transition),
+    border-color var(--av-transition),
+    box-shadow var(--av-transition);
+}
+
+.admin-stat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    circle at top right,
+    rgba(139, 92, 246, 0.17),
+    transparent 60%
+  );
+  transition: opacity var(--av-transition);
+  pointer-events: none;
+}
+
+.admin-stat-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(139, 92, 246, 0.38);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+}
+
+.admin-stat-card:hover::before {
+  opacity: 1;
+}
+
+/* ---------- MANAGER PANELS ---------- */
+
+.admin-content > section,
+.admin-content > div {
+  scroll-margin-top: 90px;
+}
+
+.admin-content input,
+.admin-content textarea,
+.admin-content select,
+.admin-login-card input {
+  color: var(--av-text);
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid var(--av-border);
+  border-radius: 11px;
+  outline: none;
+  transition:
+    border-color var(--av-transition),
+    box-shadow var(--av-transition),
+    background var(--av-transition);
+}
+
+.admin-content input:focus,
+.admin-content textarea:focus,
+.admin-content select:focus,
+.admin-login-card input:focus {
+  border-color: rgba(139, 92, 246, 0.75);
+  background: rgba(15, 23, 42, 0.95);
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.12);
+}
+
+.admin-content input::placeholder,
+.admin-content textarea::placeholder,
+.admin-login-card input::placeholder {
+  color: #64748b;
+}
+
+/* ---------- BUTTONS ---------- */
+
+.admin-content button,
+.admin-login-button {
+  transition:
+    transform var(--av-transition),
+    box-shadow var(--av-transition),
+    filter var(--av-transition);
+}
+
+.admin-content button:hover,
+.admin-login-button:hover {
+  filter: brightness(1.1);
+}
+
+.admin-content button:active,
+.admin-login-button:active {
+  transform: scale(0.97);
+}
+
+.admin-login-button {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: linear-gradient(110deg, #7c3aed, #6366f1, #0891b2);
+  background-size: 200% 100%;
+  box-shadow: 0 10px 30px rgba(124, 58, 237, 0.25);
+  transition:
+    background-position 500ms ease,
+    transform var(--av-transition),
+    box-shadow var(--av-transition);
+}
+
+.admin-login-button:hover {
+  background-position: 100% 0;
+  box-shadow: 0 14px 36px rgba(124, 58, 237, 0.38);
+  transform: translateY(-2px);
+}
+
+/* ---------- LOGIN PAGE ---------- */
+
+.admin-login-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.admin-login-card {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.17);
+  border-radius: 26px;
+  background: rgba(15, 23, 42, 0.76);
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+  animation: avLoginEntrance 750ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.admin-login-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  width: 76%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(167, 139, 250, 0.8),
+    rgba(34, 211, 238, 0.65),
+    transparent
+  );
+}
+
+.admin-login-icon {
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  background: linear-gradient(
+    145deg,
+    rgba(139, 92, 246, 0.24),
+    rgba(6, 182, 212, 0.12)
+  );
+  box-shadow: 0 12px 35px rgba(139, 92, 246, 0.17);
+}
+
+.admin-login-eyebrow {
+  color: #a78bfa;
+  letter-spacing: 0.2em;
+  font-weight: 700;
+}
+
+.admin-login-card h1 {
+  color: #f8fafc;
+  letter-spacing: -0.055em;
+}
+
+.admin-login-card > p {
+  color: var(--av-muted);
+}
+
+.admin-input-wrapper {
+  border: 1px solid var(--av-border);
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.68);
+  transition: var(--av-transition);
+}
+
+.admin-input-wrapper:focus-within {
+  border-color: rgba(139, 92, 246, 0.7);
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.11);
+}
+
+.admin-input-wrapper input {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.admin-input-wrapper input:focus {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.admin-login-footer {
+  color: #64748b;
+}
+
+/* ---------- SCROLLBAR ---------- */
+
+.admin-dashboard ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.admin-dashboard ::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.admin-dashboard ::-webkit-scrollbar-thumb {
+  border-radius: 20px;
+  background: linear-gradient(#7c3aed, #0891b2);
+}
+
+.admin-dashboard ::-webkit-scrollbar-thumb:hover {
+  background: #a78bfa;
+}
+
+/* ---------- FOCUS ACCESSIBILITY ---------- */
+
+.admin-dashboard button:focus-visible,
+.admin-dashboard a:focus-visible,
+.admin-login-page button:focus-visible,
+.admin-login-page a:focus-visible {
+  outline: 2px solid #a78bfa;
+  outline-offset: 4px;
+}
+
+/* ---------- ANIMATIONS ---------- */
+
+@keyframes avFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes avLoginEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes avShimmer {
+  0%, 65% {
+    left: -45%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+
+/* ---------- RESPONSIVE ---------- */
+
+@media (max-width: 1024px) {
+  .admin-stat-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .admin-sidebar {
+    backdrop-filter: blur(18px);
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-login-card {
+    width: calc(100% - 32px);
+    max-width: 440px;
+    border-radius: 21px;
+  }
+
+  .admin-welcome {
+    border-radius: 17px;
+  }
+
+  .admin-stat-card {
+    border-radius: 15px;
+  }
+
+  .admin-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-login-card {
+    padding: 24px 20px;
+  }
+
+  .admin-login-card h1 {
+    font-size: 1.8rem;
+  }
+
+  .admin-topbar {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+/* ---------- REDUCED MOTION ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-dashboard *,
+  .admin-login-page *,
+  .admin-dashboard *::before,
+  .admin-login-page *::before,
+  .admin-dashboard *::after,
+  .admin-login-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* =====================================================
+   ARCHITVERSE — PREMIUM AUTHENTICATION REDESIGN
+   Final Login UI Override
+===================================================== */
+
+.admin-login-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  padding: 55px 22px 35px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  background:
+    radial-gradient(
+      ellipse at 15% 10%,
+      rgba(6, 182, 212, 0.13),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 85% 90%,
+      rgba(124, 58, 237, 0.14),
+      transparent 40%
+    ),
+    #070b16;
+
+  color: #f8fafc;
+}
+
+/* Background grid */
+
+.admin-login-page::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  content: "";
+
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, transparent 90%);
+  pointer-events: none;
+}
+
+/* Ambient lighting */
+
+.admin-login-page::after {
+  position: fixed;
+  z-index: -1;
+  content: "";
+  width: 420px;
+  height: 420px;
+  right: -180px;
+  bottom: -180px;
+
+  border-radius: 50%;
+  background: rgba(99, 102, 241, 0.16);
+  filter: blur(110px);
+  pointer-events: none;
+}
+
+/* Main login card */
+
+.admin-login-card {
+  position: relative;
+  isolation: isolate;
+
+  width: min(100%, 465px);
+  margin: 0 auto;
+  padding: 38px 36px 32px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 23px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(23, 32, 52, 0.96),
+      rgba(11, 17, 32, 0.97)
+    );
+
+  box-shadow:
+    0 35px 100px rgba(0, 0, 0, 0.48),
+    0 0 45px rgba(56, 189, 248, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+/* Top gradient line */
+
+.admin-login-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  width: 76%;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #22d3ee,
+    #818cf8,
+    transparent
+  );
+}
+
+/* Login icon */
+
+.admin-login-icon {
+  display: grid;
+  place-items: center;
+
+  width: 62px;
+  height: 62px;
+  margin-bottom: 25px;
+
+  border: 1px solid rgba(34, 211, 238, 0.23);
+  border-radius: 18px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(8, 145, 178, 0.19),
+    rgba(99, 102, 241, 0.15)
+  );
+
+  color: #67e8f9;
+
+  box-shadow:
+    0 12px 32px rgba(6, 182, 212, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Eyebrow */
+
+.admin-login-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  margin-bottom: 13px;
+
+  color: #67e8f9;
+
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* Heading */
+
+.admin-login-card h1 {
+  margin: 0;
+
+  color: #f8fafc;
+
+  font-size: clamp(2rem, 5vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.055em;
+}
+
+/* Description */
+
+.admin-login-card > p {
+  margin: 12px 0 27px;
+
+  color: #9caec4;
+
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+/* Form */
+
+.admin-login-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-login-card form > label {
+  margin-top: 9px;
+  margin-bottom: 2px;
+
+  color: #cbd5e1;
+
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.075em;
+}
+
+/* Input container */
+
+.admin-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 55px;
+  padding: 0 15px;
+
+  border: 1px solid rgba(148, 163, 184, 0.17);
+  border-radius: 12px;
+
+  background: rgba(3, 8, 22, 0.72);
+
+  color: #8193aa;
+
+  transition:
+    border-color 220ms ease,
+    background 220ms ease,
+    box-shadow 220ms ease;
+}
+
+/* Input icons */
+
+.admin-input-wrapper > svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: #8193aa;
+}
+
+/* Input */
+
+.admin-input-wrapper input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 53px;
+
+  padding: 0;
+
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+
+  background: transparent !important;
+
+  color: #f8fafc !important;
+
+  font-family: inherit;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+}
+
+.admin-input-wrapper input::placeholder {
+  color: #64748b;
+  opacity: 1;
+}
+
+/* Focus state */
+
+.admin-input-wrapper:focus-within {
+  border-color: rgba(34, 211, 238, 0.6);
+
+  background: rgba(7, 17, 34, 0.95);
+
+  box-shadow:
+    0 0 0 3px rgba(34, 211, 238, 0.075),
+    0 8px 25px rgba(6, 182, 212, 0.055);
+}
+
+.admin-input-wrapper:focus-within > svg {
+  color: #67e8f9;
+}
+
+/* Show password button */
+
+.admin-input-wrapper button {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+
+  width: 34px;
+  height: 34px;
+
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+  color: #8193aa;
+
+  cursor: pointer;
+}
+
+.admin-input-wrapper button:hover {
+  background: rgba(148, 163, 184, 0.1);
+  color: #67e8f9;
+}
+
+/* Error */
+
+.admin-login-error {
+  margin: 8px 0;
+  padding: 12px 14px;
+
+  border: 1px solid rgba(248, 113, 113, 0.22);
+  border-radius: 11px;
+
+  background: rgba(239, 68, 68, 0.08);
+  color: #fca5a5;
+
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+/* Submit button */
+
+.admin-login-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 55px;
+  margin-top: 15px;
+  padding: 14px 18px;
+
+  border: 1px solid rgba(125, 211, 252, 0.25);
+  border-radius: 12px;
+
+  background: linear-gradient(
+    105deg,
+    #0891b2,
+    #2563eb 55%,
+    #6366f1
+  );
+
+  color: white;
+
+  font-family: inherit;
+  font-size: 0.91rem;
+  font-weight: 750;
+  letter-spacing: 0.015em;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 10px 28px rgba(37, 99, 235, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    filter 220ms ease;
+}
+
+.admin-login-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: -100%;
+
+  width: 70%;
+  height: 100%;
+
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.18),
+    transparent
+  );
+
+  transition: left 550ms ease;
+}
+
+.admin-login-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 15px 38px rgba(37, 99, 235, 0.3),
+    0 0 25px rgba(34, 211, 238, 0.08);
+}
+
+.admin-login-button:hover:not(:disabled)::before {
+  left: 130%;
+}
+
+.admin-login-button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.admin-login-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Footer */
+
+.admin-login-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+
+  margin-top: 23px;
+  padding-top: 18px;
+
+  border-top: 1px solid rgba(148, 163, 184, 0.11);
+
+  color: #8193aa;
+
+  font-size: 0.72rem;
+  letter-spacing: 0.025em;
+  text-align: center;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .admin-login-page {
+    padding: 35px 17px;
+    gap: 22px;
+  }
+
+  .admin-login-card {
+    width: 100%;
+    padding: 30px 24px;
+    border-radius: 19px;
+  }
+
+  .admin-login-card h1 {
+    font-size: 2rem;
+  }
+
+  .admin-login-icon {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 21px;
+  }
+}
+
+@media (max-width: 380px) {
+  .admin-login-page {
+    padding: 25px 13px;
+  }
+
+  .admin-login-card {
+    padding: 25px 19px;
+  }
+
+  .admin-login-card h1 {
+    font-size: 1.8rem;
+  }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-login-page *,
+  .admin-login-page *::before,
+  .admin-login-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* ==========================================
+   ARCHITVERSE 3D CYBERSECURITY LOGIN
+========================================== */
+
+.admin-login-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 55px 25px;
+  overflow: hidden;
+  background: #050a16;
+  color: #f8fafc;
+  font-family: inherit;
+}
+
+.login-background-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, .045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+.login-background-glow {
+  position: absolute;
+  z-index: -1;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  filter: blur(130px);
+  pointer-events: none;
+}
+
+.login-glow-left {
+  top: -250px;
+  left: -180px;
+  background: rgba(6, 182, 212, .18);
+}
+
+.login-glow-right {
+  right: -200px;
+  bottom: -250px;
+  background: rgba(37, 99, 235, .2);
+}
+
+/* MAIN LAYOUT */
+
+.login-experience {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  width: min(100%, 1050px);
+  min-height: 610px;
+  overflow: hidden;
+  border: 1px solid rgba(125, 211, 252, .19);
+  border-radius: 22px;
+  background: rgba(10, 18, 34, .91);
+  box-shadow:
+    0 40px 120px rgba(0, 0, 0, .55),
+    0 0 60px rgba(6, 182, 212, .07),
+    inset 0 1px rgba(255, 255, 255, .06);
+  backdrop-filter: blur(25px);
+}
+
+/* LEFT PANEL */
+
+.login-form-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 38px 42px 25px;
+  background: linear-gradient(
+    145deg,
+    rgba(17, 29, 49, .98),
+    rgba(8, 14, 29, .99)
+  );
+  border-right: 1px solid rgba(148, 163, 184, .12);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .2em;
+}
+
+.login-brand-symbol {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border: 1px solid rgba(34, 211, 238, .3);
+  border-radius: 11px;
+  color: #67e8f9;
+  background: rgba(6, 182, 212, .1);
+}
+
+.login-form-content {
+  width: 100%;
+  max-width: 390px;
+  margin: 45px auto;
+}
+
+.login-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  color: #67e8f9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .19em;
+}
+
+.login-form-content h1 {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 39px);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -.055em;
+  color: #f8fafc;
+}
+
+.login-form-content h1 span {
+  color: #38bdf8;
+}
+
+.login-subtitle {
+  margin: 12px 0 33px;
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* INPUT FIELDS */
+
+.login-form-content form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.login-field {
+  width: 100%;
+}
+
+.login-field label {
+  display: block;
+  margin-bottom: 9px;
+  color: #cbd5e1;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .1em;
+}
+
+.login-label-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.login-label-row span {
+  color: #64748b;
+  font-size: 9px;
+  letter-spacing: .1em;
+}
+
+.login-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid rgba(148, 163, 184, .19);
+  border-radius: 10px;
+  background: rgba(3, 8, 20, .8);
+  color: #8193aa;
+  transition: .25s ease;
+}
+
+.login-input:focus-within {
+  border-color: #22d3ee;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, .09);
+  background: rgba(5, 14, 29, .98);
+}
+
+.login-input > svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.login-input input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: white !important;
+  font-size: 12px;
+}
+
+.login-input input::placeholder {
+  color: #64748b;
+}
+
+.login-input button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.login-input button:hover {
+  color: #67e8f9;
+  background: rgba(148, 163, 184, .1);
+}
+
+/* ERROR */
+
+.login-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid rgba(248, 113, 113, .25);
+  border-radius: 9px;
+  background: rgba(239, 68, 68, .08);
+  color: #fca5a5;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* BUTTON */
+
+.login-submit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 3px;
+  border: 1px solid rgba(125, 211, 252, .25);
+  border-radius: 10px;
+  background: linear-gradient(105deg, #0891b2, #2563eb 55%, #4f46e5);
+  color: white;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(37, 99, 235, .22);
+  transition: filter .25s ease, box-shadow .25s ease;
+}
+
+.login-submit:hover:not(:disabled) {
+  filter: brightness(1.12);
+  box-shadow: 0 15px 38px rgba(37, 99, 235, .34);
+}
+
+.login-submit:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.login-spinner {
+  animation: login-spin 1s linear infinite;
+}
+
+@keyframes login-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* FORM FOOTER */
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 27px;
+}
+
+.login-divider span {
+  flex: 1;
+  height: 1px;
+  background: rgba(148, 163, 184, .16);
+}
+
+.login-divider small {
+  color: #64748b;
+  font-size: 8px;
+  letter-spacing: .14em;
+}
+
+.login-protection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 23px;
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+.login-protection svg {
+  color: #34d399;
+}
+
+.login-form-footer {
+  color: #64748b;
+  font-size: 9px;
+  letter-spacing: .12em;
+}
+
+/* RIGHT VISUAL PANEL */
+
+.login-visual-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  overflow: hidden;
+  padding: 34px;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(6, 182, 212, .15), transparent 48%),
+    linear-gradient(145deg, #07182d, #071024 70%, #0b1026);
+  perspective: 1100px;
+}
+
+.visual-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(34, 211, 238, .07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, .07) 1px, transparent 1px);
+  background-size: 35px 35px;
+  opacity: .45;
+  mask-image: radial-gradient(ellipse, black, transparent 78%);
+}
+
+.visual-top-label,
+.visual-bottom-label {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #7dd3fc;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .15em;
+}
+
+.visual-status-dot {
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 12px #34d399;
+}
+
+/* 3D SCENE */
+
+.visual-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 350px;
+  transform-style: preserve-3d;
+}
+
+.security-3d-object {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 330px;
+  height: 330px;
+  max-width: 100%;
+  transform-style: preserve-3d;
+}
+
+/* ROTATING ORBITS */
+
+.security-orbit {
+  position: absolute;
+  border: 1px solid rgba(34, 211, 238, .24);
+  border-radius: 50%;
+  transform-style: preserve-3d;
+}
+
+.orbit-a {
+  width: 270px;
+  height: 270px;
+  animation: orbit-rotate 14s linear infinite;
+}
+
+.orbit-b {
+  width: 215px;
+  height: 290px;
+  border-color: rgba(96, 165, 250, .34);
+  transform: rotateX(65deg) rotateY(20deg);
+  animation: orbit-reverse 12s linear infinite;
+}
+
+.orbit-c {
+  width: 310px;
+  height: 150px;
+  border-color: rgba(129, 140, 248, .28);
+  transform: rotateX(65deg) rotateZ(-25deg);
+  animation: orbit-rotate 18s linear infinite;
+}
+
+@keyframes orbit-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes orbit-reverse {
+  from { transform: rotateX(65deg) rotateY(0deg); }
+  to { transform: rotateX(65deg) rotateY(360deg); }
+}
+
+/* SHIELD GLOW */
+
+.security-shield-glow {
+  position: absolute;
+  width: 175px;
+  height: 175px;
+  border-radius: 50%;
+  background: rgba(6, 182, 212, .4);
+  filter: blur(65px);
+}
+
+.security-shield {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 180px;
+  clip-path: polygon(
+    50% 0%, 92% 17%, 88% 65%,
+    70% 88%, 50% 100%,
+    30% 88%, 12% 65%, 8% 17%
+  );
+  background: linear-gradient(
+    145deg,
+    #67e8f9,
+    #0891b2 42%,
+    #1d4ed8
+  );
+  filter: drop-shadow(0 0 30px rgba(34, 211, 238, .65));
+  transform: translateZ(45px);
+}
+
+.shield-inner {
+  display: grid;
+  place-items: center;
+  width: 145px;
+  height: 165px;
+  clip-path: polygon(
+    50% 0%, 92% 17%, 88% 65%,
+    70% 88%, 50% 100%,
+    30% 88%, 12% 65%, 8% 17%
+  );
+  background: linear-gradient(145deg, #083d69, #071c3e 70%);
+  color: #67e8f9;
+  box-shadow: inset 0 0 35px rgba(34, 211, 238, .4);
+}
+
+/* ENERGY BEAMS */
+
+.security-energy {
+  position: absolute;
+  width: 2px;
+  height: 220px;
+  background: linear-gradient(
+    transparent,
+    rgba(34, 211, 238, .8),
+    transparent
+  );
+  filter: blur(2px);
+  opacity: .5;
+}
+
+.energy-one {
+  transform: rotate(45deg);
+}
+
+.energy-two {
+  transform: rotate(-45deg);
+}
+
+/* PARTICLES */
+
+.security-particles {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+}
+
+.security-particles span {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #67e8f9;
+  box-shadow: 0 0 12px #22d3ee;
+}
+
+/* VISUAL INFORMATION */
+
+.visual-information {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px;
+  border: 1px solid rgba(125, 211, 252, .16);
+  border-radius: 13px;
+  background: rgba(8, 23, 43, .72);
+  backdrop-filter: blur(12px);
+}
+
+.visual-information-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: rgba(6, 182, 212, .12);
+  color: #67e8f9;
+}
+
+.visual-information h3 {
+  margin: 0 0 5px;
+  color: #e0f2fe;
+  font-size: 13px;
+}
+
+.visual-information p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.visual-bottom-label {
+  margin-top: 18px;
+  color: #64748b;
+  font-size: 8px;
+}
+
+/* GLOBAL FOOTER */
+
+.login-global-footer {
+  position: absolute;
+  bottom: 17px;
+  color: #475569;
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-align: center;
+}
+
+.login-global-footer span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #34d399;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+  .login-experience {
+    grid-template-columns: 1fr;
+    max-width: 490px;
+  }
+
+  .login-form-panel {
+    min-height: 590px;
+    padding: 30px;
+    border-right: 0;
+  }
+
+  .login-visual-panel {
+    min-height: 430px;
+  }
+
+  .visual-scene {
+    min-height: 300px;
+  }
+
+  .login-global-footer {
+    display: none;
+  }
+}
+
+@media (max-width: 500px) {
+  .admin-login-page {
+    padding: 15px;
+    overflow-y: auto;
+  }
+
+  .login-experience {
+    border-radius: 16px;
+  }
+
+  .login-form-panel {
+    min-height: 560px;
+    padding: 25px 21px;
+  }
+
+  .login-form-content {
+    margin: 38px auto;
+  }
+
+  .login-visual-panel {
+    min-height: 370px;
+    padding: 23px;
+  }
+
+  .security-3d-object {
+    transform: scale(.85);
+  }
+
+  .visual-scene {
+    min-height: 250px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-login-page *,
+  .admin-login-page *::before,
+  .admin-login-page *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+/* REAL 3D SECURITY SCENE */
+
+.security-three-scene {
+  width: 100%;
+  height: 390px;
+  position: relative;
+  cursor: grab;
+}
+
+.security-three-scene:active {
+  cursor: grabbing;
+}
+
+.security-three-scene canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+@media (max-width: 850px) {
+  .security-three-scene {
+    height: 340px;
+  }
+}
+
+@media (max-width: 500px) {
+  .security-three-scene {
+    height: 290px;
+  }
+}

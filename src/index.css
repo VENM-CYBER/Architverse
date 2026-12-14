@@ -1,0 +1,1285 @@
+/* =========================================================
+   ARCHITVERSE — PREMIUM DESIGN REFINEMENT
+   Visual polish | Improved hierarchy | Refined interactions
+========================================================= */
+
+/* GLOBAL REFINEMENT */
+
+:root {
+  --text-primary: #f8fafc;
+  --text-secondary: #b1bdcf;
+  --text-muted: #8997ad;
+
+  --accent-blue: #38bdf8;
+  --accent-purple: #a78bfa;
+
+  --border-subtle: rgba(148, 163, 184, 0.13);
+  --border-active: rgba(56, 189, 248, 0.42);
+
+  --surface-primary: rgba(12, 18, 34, 0.88);
+  --surface-secondary: rgba(19, 27, 46, 0.76);
+
+  --card-radius: 22px;
+}
+
+/* EXPERIENCE SECTION BACKGROUND */
+
+.experience-section {
+  padding-top: clamp(95px, 10vw, 145px);
+  padding-bottom: clamp(95px, 10vw, 145px);
+}
+
+.experience-section::before {
+  background:
+    radial-gradient(
+      ellipse at 8% 25%,
+      rgba(56, 189, 248, 0.075),
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse at 92% 70%,
+      rgba(168, 85, 247, 0.075),
+      transparent 38%
+    );
+}
+
+.experience-section::after {
+  opacity: 0.09;
+  background-size: 65px 65px;
+}
+
+/* HEADING REFINEMENT */
+
+.experience-heading {
+  max-width: 850px;
+  margin-bottom: clamp(65px, 8vw, 100px);
+}
+
+.experience-heading .eyebrow {
+  padding: 9px 17px;
+  border-color: rgba(129, 140, 248, 0.3);
+  letter-spacing: 2.2px;
+}
+
+.experience-heading h2 {
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  letter-spacing: -3px;
+  line-height: 1.08;
+}
+
+.experience-heading > p {
+  max-width: 620px;
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+  line-height: 1.9;
+}
+
+/* SECTION SUBHEADINGS */
+
+.experience-subheading {
+  gap: 17px;
+  margin-bottom: 32px;
+}
+
+.experience-subheading h3 {
+  font-size: 1.38rem;
+  letter-spacing: -0.5px;
+}
+
+.experience-subheading::after {
+  opacity: 0.8;
+}
+
+/* EXPERIENCE TIMELINE */
+
+.experience-timeline::before {
+  width: 1px;
+  opacity: 0.75;
+}
+
+.timeline-marker {
+  width: 15px;
+  height: 15px;
+  border-color: rgba(125, 211, 252, 0.9);
+  box-shadow:
+    0 0 0 5px rgba(56, 189, 248, 0.07),
+    0 0 18px rgba(56, 189, 248, 0.3);
+}
+
+/* EXPERIENCE CARDS */
+
+.experience-card-inner {
+  padding: clamp(25px, 3vw, 36px);
+
+  border-color: var(--border-subtle);
+  border-radius: var(--card-radius);
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(24, 35, 57, 0.82),
+      rgba(10, 16, 31, 0.88)
+    );
+
+  box-shadow:
+    0 20px 55px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.065);
+}
+
+.experience-card-inner:hover {
+  border-color: var(--border-active);
+
+  box-shadow:
+    0 28px 65px rgba(0, 0, 0, 0.34),
+    0 0 30px rgba(56, 189, 248, 0.075),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
+}
+
+/* EXPERIENCE CARD TYPOGRAPHY */
+
+.experience-card-top h4 {
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  letter-spacing: -0.65px;
+  line-height: 1.4;
+}
+
+.experience-company {
+  color: #b7c4ff;
+}
+
+.experience-description {
+  color: var(--text-secondary);
+  font-size: 0.93rem;
+  line-height: 1.95;
+}
+
+.experience-period {
+  border-color: rgba(148, 163, 184, 0.2);
+  background: rgba(5, 10, 22, 0.58);
+  white-space: nowrap;
+}
+
+/* TECHNOLOGY TAGS */
+
+.experience-technologies {
+  gap: 9px;
+}
+
+.experience-technologies span {
+  padding: 8px 12px;
+
+  border-color: rgba(129, 140, 248, 0.2);
+  border-radius: 8px;
+
+  color: #cbd5ff;
+  background: rgba(99, 102, 241, 0.075);
+
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    background 0.25s ease;
+}
+
+.experience-technologies span:hover {
+  transform: translateY(-2px);
+}
+
+/* EXPERIENCE ACTION BUTTONS */
+
+.experience-link {
+  min-height: 43px;
+  padding: 11px 17px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  letter-spacing: 0.1px;
+}
+
+.experience-link:focus-visible,
+.certificate-view-link:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 4px;
+}
+
+/* CERTIFICATIONS */
+
+.certifications-grid {
+  gap: 20px;
+}
+
+.certification-card {
+  min-height: 235px;
+  padding: 27px;
+
+  border-color: var(--border-subtle);
+  border-radius: 20px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(22, 32, 53, 0.86),
+      rgba(10, 16, 31, 0.9)
+    );
+
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+}
+
+.certification-card:hover {
+  border-color: rgba(129, 140, 248, 0.45);
+
+  box-shadow:
+    0 25px 55px rgba(0, 0, 0, 0.32),
+    0 0 25px rgba(129, 140, 248, 0.08);
+}
+
+.certification-icon {
+  width: 46px;
+  height: 46px;
+  margin-bottom: 19px;
+  border-radius: 13px;
+}
+
+.certification-content h4 {
+  font-size: 1.06rem;
+  line-height: 1.5;
+}
+
+.certification-content p {
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+.certificate-view-link {
+  font-size: 0.79rem;
+}
+
+/* ACHIEVEMENTS */
+
+.achievements-grid {
+  gap: 20px;
+}
+
+.achievement-card {
+  padding: 27px;
+
+  border-color: var(--border-subtle);
+  border-radius: 20px;
+
+  background:
+    linear-gradient(
+      140deg,
+      rgba(22, 32, 53, 0.86),
+      rgba(10, 16, 31, 0.9)
+    );
+}
+
+.achievement-card:hover {
+  border-color: rgba(192, 132, 252, 0.43);
+
+  box-shadow:
+    0 25px 55px rgba(0, 0, 0, 0.32),
+    0 0 25px rgba(168, 85, 247, 0.08);
+}
+
+.achievement-icon {
+  width: 47px;
+  height: 47px;
+  border-radius: 13px;
+}
+
+.achievement-card h4 {
+  font-size: 1.08rem;
+}
+
+.achievement-card p {
+  color: var(--text-secondary);
+}
+
+/* BOTTOM NOTE */
+
+.experience-bottom {
+  border-color: rgba(129, 140, 248, 0.2);
+  background:
+    linear-gradient(
+      115deg,
+      rgba(56, 189, 248, 0.075),
+      rgba(129, 140, 248, 0.075),
+      rgba(168, 85, 247, 0.06)
+    );
+}
+
+.experience-bottom p {
+  color: var(--text-secondary);
+}
+
+/* =========================================================
+   RESPONSIVE REFINEMENT
+========================================================= */
+
+@media (max-width: 768px) {
+  .experience-heading h2 {
+    letter-spacing: -1.8px;
+  }
+
+  .experience-card-inner {
+    padding: 25px;
+  }
+
+  .experience-card-inner:hover,
+  .certification-card:hover,
+  .achievement-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .certification-card,
+  .achievement-card {
+    padding: 23px;
+  }
+}
+
+@media (max-width: 600px) {
+  .experience-heading h2 {
+    font-size: clamp(2.35rem, 10vw, 3rem);
+    letter-spacing: -1.5px;
+  }
+
+  .experience-heading > p {
+    font-size: 0.88rem;
+  }
+
+  .experience-subheading h3 {
+    font-size: 1.12rem;
+  }
+
+  .experience-card-inner {
+    padding: 22px 19px;
+  }
+
+  .experience-description {
+    font-size: 0.86rem;
+  }
+
+  .certification-card,
+  .achievement-card {
+    padding: 22px;
+  }
+}
+
+@media (max-width: 380px) {
+  .experience-heading h2 {
+    font-size: 2.15rem;
+  }
+
+  .experience-card-inner {
+    padding: 19px 16px;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY & PERFORMANCE
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-card-inner,
+  .certification-card,
+  .achievement-card,
+  .experience-link,
+  .experience-technologies span {
+    transition: none !important;
+  }
+
+  .experience-card-inner:hover,
+  .certification-card:hover,
+  .achievement-card:hover {
+    transform: none !important;
+  }
+}
+/* ============================================================
+   ARCHITVERSE — SIGNATURE UI SYSTEM
+   Art Direction: Premium Digital Engineering Portfolio
+   Version: 3.0
+============================================================ */
+
+/* ------------------------------------------------------------
+   01. DESIGN TOKENS
+------------------------------------------------------------ */
+
+:root {
+  --av-bg: #070910;
+  --av-bg-elevated: #0c1120;
+
+  --av-surface: rgba(15, 22, 38, 0.82);
+  --av-surface-hover: rgba(21, 31, 52, 0.94);
+
+  --av-text: #f4f7ff;
+  --av-text-secondary: #a7b2c8;
+  --av-text-muted: #75829a;
+
+  --av-blue: #60a5fa;
+  --av-cyan: #67e8f9;
+  --av-violet: #a78bfa;
+
+  --av-border: rgba(173, 190, 220, 0.13);
+  --av-border-hover: rgba(96, 165, 250, 0.42);
+
+  --av-radius-sm: 10px;
+  --av-radius-md: 16px;
+  --av-radius-lg: 23px;
+
+  --av-shadow-card:
+    0 18px 45px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+
+  --av-shadow-hover:
+    0 28px 65px rgba(0, 0, 0, 0.36),
+    0 0 30px rgba(96, 165, 250, 0.065);
+
+  --av-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------------------------------------
+   02. GLOBAL FINISHING
+------------------------------------------------------------ */
+
+body {
+  color: var(--av-text);
+
+  background:
+    radial-gradient(
+      ellipse at 50% -20%,
+      rgba(59, 130, 246, 0.075),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 100% 65%,
+      rgba(139, 92, 246, 0.045),
+      transparent 35%
+    ),
+    var(--av-bg);
+}
+
+::selection {
+  color: #ffffff;
+  background: rgba(59, 130, 246, 0.55);
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ------------------------------------------------------------
+   03. EXPERIENCE — ART DIRECTION
+------------------------------------------------------------ */
+
+.experience-section {
+  position: relative;
+  isolation: isolate;
+
+  padding:
+    clamp(100px, 11vw, 155px)
+    clamp(20px, 6vw, 90px);
+
+  background: transparent;
+}
+
+.experience-section::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  z-index: -2;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 5% 30%,
+      rgba(56, 189, 248, 0.055),
+      transparent 36%
+    ),
+    radial-gradient(
+      ellipse at 95% 72%,
+      rgba(139, 92, 246, 0.055),
+      transparent 36%
+    );
+}
+
+.experience-section::after {
+  opacity: 0.065;
+
+  background-size: 80px 80px;
+
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      black 18%,
+      black 82%,
+      transparent
+    );
+}
+
+/* ------------------------------------------------------------
+   04. SECTION HEADING
+------------------------------------------------------------ */
+
+.experience-heading {
+  max-width: 820px;
+  margin-bottom: clamp(70px, 8vw, 110px);
+}
+
+.experience-heading .eyebrow {
+  gap: 11px;
+
+  padding: 9px 16px;
+
+  border: 1px solid rgba(96, 165, 250, 0.24);
+  border-radius: 100px;
+
+  color: #9cc8ff;
+
+  background: rgba(59, 130, 246, 0.065);
+
+  font-size: 0.68rem;
+  letter-spacing: 2.3px;
+}
+
+.experience-heading h2 {
+  font-size: clamp(2.8rem, 6vw, 5.1rem);
+  font-weight: 800;
+
+  letter-spacing: -0.065em;
+  line-height: 1.04;
+}
+
+.experience-heading h2 span {
+  background: linear-gradient(
+    105deg,
+    #67e8f9 0%,
+    #60a5fa 35%,
+    #a78bfa 75%,
+    #c4b5fd 100%
+  );
+
+  background-size: 200% auto;
+}
+
+.experience-heading > p {
+  max-width: 590px;
+
+  margin-top: 25px;
+
+  color: var(--av-text-secondary);
+
+  font-size: 0.96rem;
+  line-height: 1.95;
+}
+
+/* ------------------------------------------------------------
+   05. SECTION LABELS
+------------------------------------------------------------ */
+
+.experience-subheading {
+  display: flex;
+  align-items: center;
+
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.experience-subheading h3 {
+  color: #e9efff;
+
+  font-size: 1.3rem;
+  font-weight: 750;
+
+  letter-spacing: -0.045em;
+}
+
+.experience-subheading::after {
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.24),
+    transparent
+  );
+}
+
+/* ------------------------------------------------------------
+   06. EXPERIENCE TIMELINE
+------------------------------------------------------------ */
+
+.experience-timeline {
+  padding-left: 39px;
+}
+
+.experience-timeline::before {
+  left: 7px;
+  width: 1px;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(103, 232, 249, 0.8),
+    rgba(96, 165, 250, 0.5),
+    rgba(167, 139, 250, 0.25),
+    transparent
+  );
+
+  box-shadow: none;
+}
+
+.timeline-marker {
+  left: -39px;
+
+  width: 15px;
+  height: 15px;
+
+  border: 2px solid #7dd3fc;
+
+  background: #080d18;
+
+  box-shadow:
+    0 0 0 5px rgba(56, 189, 248, 0.07),
+    0 0 16px rgba(56, 189, 248, 0.28);
+}
+
+/* ------------------------------------------------------------
+   07. EXPERIENCE CARD — SURFACE DESIGN
+------------------------------------------------------------ */
+
+.experience-card-inner {
+  position: relative;
+  isolation: isolate;
+
+  padding: clamp(25px, 3.2vw, 39px);
+
+  overflow: hidden;
+
+  border: 1px solid var(--av-border);
+  border-radius: var(--av-radius-lg);
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(20, 31, 52, 0.9),
+      rgba(10, 15, 28, 0.94)
+    );
+
+  box-shadow: var(--av-shadow-card);
+
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+
+  transition:
+    transform 550ms var(--av-ease),
+    border-color 350ms ease,
+    background 350ms ease,
+    box-shadow 450ms ease;
+}
+
+/* Restrained ambient highlight */
+
+.experience-card-inner::before {
+  opacity: 0;
+
+  background: linear-gradient(
+    120deg,
+    transparent 15%,
+    rgba(96, 165, 250, 0.65),
+    rgba(167, 139, 250, 0.55),
+    transparent 85%
+  );
+
+  background-size: 250% 250%;
+
+  transition: opacity 350ms ease;
+}
+
+.experience-card-inner:hover {
+  transform:
+    translateY(-7px)
+    perspective(1200px)
+    rotateX(1deg);
+
+  border-color: var(--av-border-hover);
+
+  background: var(--av-surface-hover);
+
+  box-shadow: var(--av-shadow-hover);
+}
+
+.experience-card-inner:hover::before {
+  opacity: 0.55;
+}
+
+/* ------------------------------------------------------------
+   08. EXPERIENCE CONTENT
+------------------------------------------------------------ */
+
+.experience-type {
+  padding: 7px 12px;
+
+  border-color: rgba(96, 165, 250, 0.22);
+
+  color: #9bc8ff;
+
+  background: rgba(59, 130, 246, 0.075);
+
+  font-size: 0.65rem;
+  letter-spacing: 1.35px;
+}
+
+.experience-card-top h4 {
+  margin-bottom: 9px;
+
+  color: var(--av-text);
+
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-weight: 800;
+
+  letter-spacing: -0.045em;
+  line-height: 1.35;
+}
+
+.experience-company {
+  color: #b8c7ff;
+
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.experience-period {
+  padding: 9px 13px;
+
+  border: 1px solid var(--av-border);
+  border-radius: 9px;
+
+  color: #aebbd0;
+
+  background: rgba(4, 9, 20, 0.56);
+
+  font-size: 0.67rem;
+}
+
+.experience-description {
+  max-width: 850px;
+
+  color: var(--av-text-secondary);
+
+  font-size: 0.91rem;
+  line-height: 1.95;
+}
+
+/* ------------------------------------------------------------
+   09. TECHNOLOGY TAGS
+------------------------------------------------------------ */
+
+.experience-technologies {
+  gap: 9px;
+}
+
+.experience-technologies span {
+  padding: 8px 11px;
+
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 8px;
+
+  color: #c5d5f5;
+
+  background: rgba(96, 165, 250, 0.055);
+
+  font-size: 0.67rem;
+
+  transition:
+    color 250ms ease,
+    background 250ms ease,
+    border-color 250ms ease,
+    transform 250ms var(--av-ease);
+}
+
+.experience-technologies span:hover {
+  transform: translateY(-2px);
+
+  border-color: rgba(96, 165, 250, 0.38);
+
+  color: #ffffff;
+
+  background: rgba(96, 165, 250, 0.12);
+
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------
+   10. ACTION BUTTONS
+------------------------------------------------------------ */
+
+.experience-links {
+  gap: 11px;
+}
+
+.experience-link {
+  min-height: 43px;
+
+  padding: 11px 16px;
+
+  border: 1px solid rgba(129, 140, 248, 0.24);
+  border-radius: 10px;
+
+  color: #c9d8ff;
+
+  background: rgba(99, 102, 241, 0.075);
+
+  font-size: 0.77rem;
+  font-weight: 700;
+
+  transition:
+    transform 300ms var(--av-ease),
+    border-color 250ms ease,
+    background 250ms ease;
+}
+
+.experience-link:hover {
+  transform: translateY(-3px);
+
+  border-color: rgba(96, 165, 250, 0.55);
+
+  background: rgba(59, 130, 246, 0.14);
+
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.09);
+}
+
+.linkedin-link {
+  color: #8ed8ff;
+
+  border-color: rgba(56, 189, 248, 0.22);
+
+  background: rgba(14, 165, 233, 0.055);
+}
+
+/* ------------------------------------------------------------
+   11. CERTIFICATION CARDS
+------------------------------------------------------------ */
+
+.certifications-grid {
+  gap: 19px;
+}
+
+.certification-card {
+  min-height: 245px;
+
+  padding: 27px;
+
+  border: 1px solid var(--av-border);
+  border-radius: 19px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(20, 30, 50, 0.88),
+      rgba(10, 15, 28, 0.94)
+    );
+
+  box-shadow: var(--av-shadow-card);
+
+  transition:
+    transform 450ms var(--av-ease),
+    border-color 300ms ease,
+    box-shadow 400ms ease;
+}
+
+.certification-card:hover {
+  transform: translateY(-6px);
+
+  border-color: rgba(129, 140, 248, 0.38);
+
+  box-shadow: var(--av-shadow-hover);
+}
+
+/* Icon */
+
+.certification-icon {
+  width: 45px;
+  height: 45px;
+
+  margin-bottom: 21px;
+
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  border-radius: 12px;
+
+  color: #b5c3ff;
+
+  background: rgba(99, 102, 241, 0.09);
+
+  box-shadow: none;
+
+  transition:
+    transform 350ms var(--av-ease),
+    background 300ms ease;
+}
+
+.certification-card:hover .certification-icon {
+  transform: translateY(-3px);
+
+  background: rgba(99, 102, 241, 0.16);
+
+  filter: none;
+}
+
+/* Content */
+
+.certification-category {
+  color: #9cafff;
+
+  font-size: 0.64rem;
+  letter-spacing: 1.5px;
+}
+
+.certification-content h4 {
+  margin: 10px 0 8px;
+
+  color: #f0f4ff;
+
+  font-size: 1.04rem;
+  font-weight: 750;
+
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+}
+
+.certification-content p {
+  color: var(--av-text-secondary);
+
+  font-size: 0.83rem;
+  line-height: 1.8;
+}
+
+.certification-year {
+  color: var(--av-text-muted);
+
+  font-size: 0.67rem;
+}
+
+.certificate-view-link {
+  gap: 9px;
+
+  color: #a8c6ff;
+
+  font-size: 0.77rem;
+
+  transition:
+    color 250ms ease,
+    gap 250ms var(--av-ease);
+}
+
+.certificate-view-link:hover {
+  gap: 13px;
+  color: #ffffff;
+}
+
+/* ------------------------------------------------------------
+   12. ACHIEVEMENT CARDS
+------------------------------------------------------------ */
+
+.achievements-grid {
+  gap: 19px;
+}
+
+.achievement-card {
+  gap: 20px;
+
+  padding: 27px;
+
+  border: 1px solid var(--av-border);
+  border-radius: 19px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(20, 30, 50, 0.88),
+      rgba(10, 15, 28, 0.94)
+    );
+
+  box-shadow: var(--av-shadow-card);
+
+  transition:
+    transform 450ms var(--av-ease),
+    border-color 300ms ease,
+    box-shadow 400ms ease;
+}
+
+.achievement-card:hover {
+  transform: translateY(-6px);
+
+  border-color: rgba(167, 139, 250, 0.4);
+
+  box-shadow: var(--av-shadow-hover);
+}
+
+.achievement-icon {
+  width: 46px;
+  height: 46px;
+
+  border: 1px solid rgba(167, 139, 250, 0.23);
+  border-radius: 12px;
+
+  color: #c4b5fd;
+
+  background: rgba(139, 92, 246, 0.09);
+}
+
+.achievement-card:hover .achievement-icon {
+  transform: translateY(-3px);
+
+  filter: none;
+}
+
+.achievement-card h4 {
+  color: var(--av-text);
+
+  font-size: 1.04rem;
+  font-weight: 750;
+
+  letter-spacing: -0.025em;
+}
+
+.achievement-organization {
+  color: #c2b7ff;
+
+  font-size: 0.78rem;
+}
+
+.achievement-card p {
+  color: var(--av-text-secondary);
+
+  font-size: 0.84rem;
+  line-height: 1.85;
+}
+
+/* ------------------------------------------------------------
+   13. BOTTOM NOTE
+------------------------------------------------------------ */
+
+.experience-bottom {
+  max-width: 800px;
+
+  padding: 23px 28px;
+
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  border-radius: 16px;
+
+  background:
+    linear-gradient(
+      110deg,
+      rgba(56, 189, 248, 0.055),
+      rgba(99, 102, 241, 0.075),
+      rgba(168, 85, 247, 0.055)
+    );
+
+  box-shadow: none;
+}
+
+.experience-bottom:hover {
+  transform: translateY(-3px);
+
+  border-color: rgba(129, 140, 248, 0.35);
+
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+}
+
+.experience-bottom p {
+  color: var(--av-text-secondary);
+
+  font-size: 0.85rem;
+  line-height: 1.85;
+}
+
+/* ------------------------------------------------------------
+   14. RESPONSIVE SYSTEM
+------------------------------------------------------------ */
+
+@media (max-width: 1000px) {
+  .experience-section {
+    padding-right: 5%;
+    padding-left: 5%;
+  }
+
+  .experience-card-inner {
+    padding: 28px;
+  }
+}
+
+@media (max-width: 768px) {
+  .experience-section {
+    padding: 95px 24px;
+  }
+
+  .experience-heading {
+    margin-bottom: 65px;
+  }
+
+  .experience-heading h2 {
+    font-size: clamp(2.5rem, 8vw, 3.7rem);
+    letter-spacing: -0.05em;
+  }
+
+  .experience-card-inner:hover,
+  .certification-card:hover,
+  .achievement-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .experience-card-inner {
+    padding: 25px;
+  }
+
+  .certification-card,
+  .achievement-card {
+    padding: 23px;
+  }
+}
+
+@media (max-width: 600px) {
+  .experience-section {
+    padding: 80px 19px;
+  }
+
+  .experience-heading {
+    margin-bottom: 55px;
+  }
+
+  .experience-heading .eyebrow {
+    font-size: 0.62rem;
+    letter-spacing: 1.5px;
+  }
+
+  .experience-heading h2 {
+    font-size: clamp(2.3rem, 10vw, 3rem);
+    letter-spacing: -0.055em;
+  }
+
+  .experience-heading > p {
+    font-size: 0.86rem;
+    line-height: 1.85;
+  }
+
+  .experience-timeline {
+    padding-left: 27px;
+  }
+
+  .experience-timeline::before {
+    left: 5px;
+  }
+
+  .timeline-marker {
+    left: -27px;
+    width: 13px;
+    height: 13px;
+  }
+
+  .experience-card-inner {
+    padding: 21px 18px;
+    border-radius: 17px;
+  }
+
+  .experience-card-top {
+    gap: 12px;
+  }
+
+  .experience-card-top h4 {
+    font-size: 1.16rem;
+  }
+
+  .experience-description {
+    font-size: 0.84rem;
+    line-height: 1.85;
+  }
+
+  .experience-technologies span {
+    padding: 7px 9px;
+    font-size: 0.63rem;
+  }
+
+  .experience-link {
+    padding: 10px 12px;
+    font-size: 0.71rem;
+  }
+
+  .certifications-grid,
+  .achievements-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .certification-card {
+    min-height: 215px;
+  }
+
+  .experience-bottom {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 380px) {
+  .experience-section {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  .experience-heading h2 {
+    font-size: 2.15rem;
+  }
+
+  .experience-card-inner {
+    padding: 18px 15px;
+  }
+
+  .experience-links {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .experience-link {
+    width: 100%;
+  }
+}
+
+/* ------------------------------------------------------------
+   15. TOUCH DEVICE OPTIMIZATION
+------------------------------------------------------------ */
+
+@media (hover: none) {
+  .experience-card-inner:hover,
+  .certification-card:hover,
+  .achievement-card:hover {
+    transform: none;
+  }
+
+  .experience-card-inner::after,
+  .certification-card::after {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------
+   16. ACCESSIBILITY
+------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-section *,
+  .experience-section *::before,
+  .experience-section *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .experience-card-inner,
+  .certification-card,
+  .achievement-card {
+    transform: none !important;
+  }
+}
