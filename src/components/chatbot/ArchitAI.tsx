@@ -3,166 +3,57 @@ import {
   useEffect,
   useRef,
   useState,
-  type FormEvent,
-  type KeyboardEvent,
 } from "react";
 
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+} from "framer-motion";
 
 import {
   Bot,
-  User,
-  Send,
-  X,
-  Plus,
-  Trash2,
-  Mic,
-  MicOff,
-  Volume2,
-  VolumeX,
-  Sparkles,
-  BrainCircuit,
-  Zap,
+  Check,
+  ChevronDown,
+  Clock3,
+  Crown,
+  History,
+  LayoutGrid,
   MessageCircle,
-  Loader2,
-  RotateCcw,
+  MessageSquarePlus,
+  Pencil,
+  RefreshCw,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  Zap,
+  Box,
 } from "lucide-react";
+
+import ChatHeader from "./components/ChatHeader";
+import ChatMessage from "./components/ChatMessage";
+import ChatInput from "./components/ChatInput";
+import QuickPrompts from "./components/QuickPrompts";
+import TypingIndicator from "./components/TypingIndicator";
+
+import useChat from "./hooks/useChat";
+import useVoiceInput from "./hooks/useVoiceInput";
+import useTextToSpeech from "./hooks/useTextToSpeech";
+
+import {
+  formatConversationDate,
+} from "./utils/chatHelpers";
 
 import "./ArchitAI.css";
 
-/* =========================================================
-   TYPES
-========================================================= */
-
-type MessageRole = "user" | "assistant";
-
-type Message = {
-  id: string;
-  role: MessageRole;
-  content: string;
-  timestamp: number;
-};
-
-type ApiHistoryItem = {
-  role: MessageRole;
-  content: string;
-};
-
-type SpeechRecognitionResultLike = {
-  transcript: string;
-};
-
-type SpeechRecognitionEventLike = {
-  results: ArrayLike<ArrayLike<SpeechRecognitionResultLike>>;
-};
-
-type SpeechRecognitionErrorLike = {
-  error: string;
-};
-
-type SpeechRecognitionLike = {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  onresult:
-    | ((event: SpeechRecognitionEventLike) => void)
-    | null;
-  onerror:
-    | ((event: SpeechRecognitionErrorLike) => void)
-    | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
-};
-
-type SpeechRecognitionWindow = Window & {
-  SpeechRecognition?: new () => SpeechRecognitionLike;
-  webkitSpeechRecognition?: new () => SpeechRecognitionLike;
-};
+type DashboardTab = "chat" | "history";
 
 /* =========================================================
-   CONFIGURATION
+   AERIX WELCOME MESSAGE
 ========================================================= */
 
-const CHAT_STORAGE_KEY = "archit-ai-conversation";
-
-const QUICK_QUESTIONS = [
-  {
-    title: "AI & ML Projects",
-    description: "Explore my work",
-    icon: BrainCircuit,
-    prompt: "Tell me about Archit's AI and machine learning projects.",
-  },
-  {
-    title: "Technical Skills",
-    description: "Explore expertise",
-    icon: Zap,
-    prompt: "What are Archit's technical skills and technologies?",
-  },
-  {
-    title: "About Archit",
-    description: "Get to know me",
-    icon: User,
-    prompt: "Tell me about Archit, his education and career goals.",
-  },
-  {
-    title: "Contact",
-    description: "Let's connect",
-    icon: MessageCircle,
-    prompt: "How can someone contact Archit?",
-  },
-];
-
-/* =========================================================
-   HELPERS
-========================================================= */
-
-const createId = () =>
-  `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-
-const getSavedMessages = (): Message[] => {
-  try {
-    const saved = localStorage.getItem(CHAT_STORAGE_KEY);
-
-    if (!saved) return [];
-
-    const parsed = JSON.parse(saved);
-
-    if (!Array.isArray(parsed)) return [];
-
-    return parsed.filter(
-      (message): message is Message =>
-        typeof message.id === "string" &&
-        (message.role === "user" ||
-          message.role === "assistant") &&
-        typeof message.content === "string"
-    );
-  } catch {
-    return [];
-  }
-};
-
-const getApiReply = (data: unknown): string => {
-  if (!data || typeof data !== "object") {
-    throw new Error("Invalid response from AI server.");
-  }
-
-  const result = data as Record<string, unknown>;
-
-  const reply =
-    result.reply ??
-    result.response ??
-    result.message ??
-    result.text;
-
-  if (typeof reply !== "string" || !reply.trim()) {
-    throw new Error("The AI returned an empty response.");
-  }
-
-  return reply.trim();
-};
-
+const AERIX_WELCOME_MESSAGE =
+  "Hey! I'm AERIX. How can I help you today?";
 /* =========================================================
    MAIN COMPONENT
 ========================================================= */
@@ -170,815 +61,973 @@ const getApiReply = (data: unknown): string => {
 export default function ArchitAI() {
   const [isOpen, setIsOpen] = useState(false);
 
-  const [messages, setMessages] = useState<Message[]>(
-    getSavedMessages
-  );
+  const [activeTab, setActiveTab] =
+    useState<DashboardTab>("chat");
 
-  const [input, setInput] = useState("");
-  const [isTyping, setIsTyping] = useState(false);
-  const [isListening, setIsListening] = useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [editingChatId, setEditingChatId] =
+    useState<string | null>(null);
 
-  const [error, setError] = useState("");
+  const [editingTitle, setEditingTitle] =
+    useState("");
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [currentlySpeakingMessageId, setCurrentlySpeakingMessageId] =
+    useState<string | null>(null);
 
-  const recognitionRef =
-    useRef<SpeechRecognitionLike | null>(null);
-
-  const messagesRef = useRef<Message[]>(messages);
-
-  const hasConversation = messages.some(
-    (message) => message.role === "user"
-  );
+  const messageEndRef =
+    useRef<HTMLDivElement>(null);
 
   /* =======================================================
-     KEEP MESSAGE REF UPDATED
+     CHAT SYSTEM
   ======================================================= */
 
-  useEffect(() => {
-    messagesRef.current = messages;
-
-    try {
-      localStorage.setItem(
-        CHAT_STORAGE_KEY,
-        JSON.stringify(messages)
-      );
-    } catch {
-      // Storage may be unavailable or full.
-    }
-  }, [messages]);
-
-  /* =======================================================
-     AUTO SCROLL
-  ======================================================= */
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    messagesEndRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "end",
-    });
-  }, [messages, isTyping, isOpen]);
-
-  /* =======================================================
-     INPUT FOCUS
-  ======================================================= */
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const timer = window.setTimeout(() => {
-      inputRef.current?.focus();
-    }, 250);
-
-    return () => window.clearTimeout(timer);
-  }, [isOpen]);
-
-  /* =======================================================
-     STOP SPEECH ON UNMOUNT
-  ======================================================= */
-
-  useEffect(() => {
-    return () => {
-      recognitionRef.current?.abort();
-      window.speechSynthesis?.cancel();
-    };
-  }, []);
-
-  /* =======================================================
-     ADD MESSAGE
-  ======================================================= */
-
-  const addMessage = useCallback(
-    (role: MessageRole, content: string) => {
-      const message: Message = {
-        id: createId(),
-        role,
-        content,
-        timestamp: Date.now(),
-      };
-
-      setMessages((previous) => [
-        ...previous,
-        message,
-      ]);
-
-      return message;
-    },
-    []
-  );
-
-  /* =======================================================
-     TEXT TO SPEECH
-  ======================================================= */
-
-  const speakResponse = useCallback((text: string) => {
-    if (!("speechSynthesis" in window)) {
-      setError("Speech output is not supported by this browser.");
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(text);
-
-    utterance.lang = "en-IN";
-    utterance.rate = 1;
-    utterance.pitch = 1;
-    utterance.volume = 1;
-
-    const voices = window.speechSynthesis.getVoices();
-
-    const preferredVoice =
-      voices.find((voice) =>
-        voice.lang.toLowerCase().includes("en-in")
-      ) ??
-      voices.find((voice) =>
-        voice.lang.toLowerCase().includes("en")
-      );
-
-    if (preferredVoice) {
-      utterance.voice = preferredVoice;
-    }
-
-    utterance.onstart = () => setIsSpeaking(true);
-
-    utterance.onend = () => setIsSpeaking(false);
-
-    utterance.onerror = () => setIsSpeaking(false);
-
-    window.speechSynthesis.speak(utterance);
-  }, []);
-
-  const stopSpeaking = useCallback(() => {
-    window.speechSynthesis?.cancel();
-    setIsSpeaking(false);
-  }, []);
-
-  /* =======================================================
-     SEND MESSAGE — REAL BACKEND API
-  ======================================================= */
-
-  const handleSend = useCallback(
-    async (text?: string) => {
-      const messageText = (text ?? input).trim();
-
-      if (!messageText || isTyping) return;
-
-      setError("");
-      stopSpeaking();
-
-      setInput("");
-
-      const previousHistory: ApiHistoryItem[] =
-        messagesRef.current.map((message) => ({
-          role: message.role,
-          content: message.content,
-        }));
-
-      addMessage("user", messageText);
-
-      setIsTyping(true);
-
-      try {
-        const response = await fetch("/api/chat", {
-          method: "POST",
-
-          headers: {
-            "Content-Type": "application/json",
-          },
-
-          body: JSON.stringify({
-            message: messageText,
-            history: previousHistory,
-          }),
-        });
-
-        if (!response.ok) {
-          let serverMessage = "";
-
-          try {
-            const errorData = await response.json();
-
-            serverMessage =
-              errorData.error ??
-              errorData.message ??
-              "";
-          } catch {
-            // Ignore non-JSON error bodies.
-          }
-
-          throw new Error(
-            serverMessage ||
-              `AI server returned an error (${response.status}).`
-          );
-        }
-
-        const data: unknown = await response.json();
-
-        const reply = getApiReply(data);
-
-        addMessage("assistant", reply);
-      } catch (err) {
-        console.error("ArchitAI API error:", err);
-
-        const errorMessage =
-          err instanceof Error
-            ? err.message
-            : "Something went wrong.";
-
-        setError(errorMessage);
-
-        addMessage(
-          "assistant",
-          "I'm having trouble connecting to my AI server right now. Please check the backend and try again."
-        );
-      } finally {
-        setIsTyping(false);
-
-        window.setTimeout(() => {
-          inputRef.current?.focus();
-        }, 100);
-      }
-    },
-    [
-      input,
-      isTyping,
-      addMessage,
-      stopSpeaking,
-    ]
-  );
-
-  /* =======================================================
-     FORM SUBMISSION
-  ======================================================= */
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    void handleSend();
-  };
-
-  const handleKeyDown = (
-    event: KeyboardEvent<HTMLTextAreaElement>
-  ) => {
-    if (
-      event.key === "Enter" &&
-      !event.shiftKey &&
-      !event.nativeEvent.isComposing
-    ) {
-      event.preventDefault();
-      void handleSend();
-    }
-  };
+  const {
+    conversations,
+    activeChatId,
+    messages,
+    input,
+    setInput,
+    isTyping,
+    error,
+    sendMessage,
+    retryLastMessage,
+    startNewChat,
+    switchChat,
+    renameChat,
+    removeChat,
+    clearError,
+  } = useChat();
 
   /* =======================================================
      VOICE INPUT
   ======================================================= */
 
-  const toggleVoiceInput = () => {
-    if (isListening) {
-      recognitionRef.current?.stop();
-      setIsListening(false);
-      return;
-    }
-
-    const speechWindow =
-      window as SpeechRecognitionWindow;
-
-    const Recognition =
-      speechWindow.SpeechRecognition ??
-      speechWindow.webkitSpeechRecognition;
-
-    if (!Recognition) {
-      setError(
-        "Voice input is not supported. Please use a compatible browser."
+  const handleTranscript = useCallback(
+    (transcript: string) => {
+      setInput((previous) =>
+        previous.trim()
+          ? `${previous.trim()} ${transcript}`
+          : transcript
       );
+    },
+    [setInput]
+  );
+
+  const {
+    isListening,
+    isSupported: isVoiceSupported,
+    error: voiceError,
+    startListening,
+    stopListening,
+  } = useVoiceInput(handleTranscript);
+
+  /* =======================================================
+     TEXT TO SPEECH
+  ======================================================= */
+
+  const {
+    isSpeaking,
+    isSupported: isSpeechSupported,
+    speak,
+    stop: stopSpeaking,
+  } = useTextToSpeech();
+
+  const speakRef = useRef(speak);
+
+  const stopSpeakingRef = useRef(stopSpeaking);
+
+  useEffect(() => {
+    speakRef.current = speak;
+    stopSpeakingRef.current = stopSpeaking;
+  }, [speak, stopSpeaking]);
+
+  /* =======================================================
+     CENTRAL SPEECH STOP FUNCTION
+  ======================================================= */
+
+  const stopAERIXSpeech = useCallback(() => {
+    stopSpeakingRef.current();
+
+    setCurrentlySpeakingMessageId(null);
+  }, []);
+
+  /* =======================================================
+     MANUAL MESSAGE SPEECH
+     Only plays when visitor clicks speaker button.
+  ======================================================= */
+
+  const handleSpeak = useCallback(
+    (messageId: string, text: string) => {
+      stopAERIXSpeech();
+
+      setCurrentlySpeakingMessageId(messageId);
+
+      speakRef.current(text);
+    },
+    [stopAERIXSpeech]
+  );
+
+  /* =======================================================
+     AUTOMATIC WELCOME SPEECH
+     
+     This is the ONLY automatic speech in AERIX.
+     
+     It plays when the visitor opens AERIX.
+     Gemini responses will NOT automatically speak.
+  ======================================================= */
+
+  const welcomeTimerRef =
+    useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || !isSpeechSupported) {
       return;
     }
 
-    try {
-      recognitionRef.current?.abort();
+    welcomeTimerRef.current =
+      window.setTimeout(() => {
+        stopSpeakingRef.current();
 
-      const recognition = new Recognition();
+        setCurrentlySpeakingMessageId(null);
 
-      recognition.lang = "en-IN";
-      recognition.continuous = false;
-      recognition.interimResults = true;
+        speakRef.current(AERIX_WELCOME_MESSAGE);
 
-      recognition.onresult = (event) => {
-        let transcript = "";
+      }, 700);
 
-        for (
-          let index = 0;
-          index < event.results.length;
-          index++
-        ) {
-          transcript +=
-            event.results[index][0].transcript;
-        }
+    return () => {
+      if (welcomeTimerRef.current !== null) {
+        window.clearTimeout(welcomeTimerRef.current);
 
-        setInput(transcript);
-      };
-
-      recognition.onerror = (event) => {
-        setIsListening(false);
-
-        if (
-          event.error !== "aborted" &&
-          event.error !== "no-speech"
-        ) {
-          setError(
-            `Voice input error: ${event.error}`
-          );
-        }
-      };
-
-      recognition.onend = () => {
-        setIsListening(false);
-      };
-
-      recognitionRef.current = recognition;
-
-      setError("");
-      setIsListening(true);
-
-      recognition.start();
-    } catch (err) {
-      console.error("Speech recognition error:", err);
-      setIsListening(false);
-      setError("Unable to start voice recognition.");
-    }
-  };
+        welcomeTimerRef.current = null;
+      }
+    };
+  }, [
+    isOpen,
+    isSpeechSupported,
+  ]);
 
   /* =======================================================
-     NEW CHAT
+     CHAT STATUS
   ======================================================= */
 
-  const startNewChat = () => {
-    recognitionRef.current?.abort();
-    window.speechSynthesis?.cancel();
-
-    setIsListening(false);
-    setIsSpeaking(false);
-    setIsTyping(false);
-
-    setMessages([]);
-    setInput("");
-    setError("");
-
-    try {
-      localStorage.removeItem(CHAT_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors.
-    }
-
-    inputRef.current?.focus();
-  };
+  const hasMessages = messages.length > 0;
 
   /* =======================================================
-     CLEAR CHAT
+     AUTO SCROLL
   ======================================================= */
 
-  const clearChat = () => {
+  const scrollToBottom = useCallback(() => {
+    messageEndRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "end",
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const timer = window.setTimeout(
+      scrollToBottom,
+      100
+    );
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [
+    messages,
+    isTyping,
+    isOpen,
+    scrollToBottom,
+  ]);
+
+  /* =======================================================
+     COMPONENT CLEANUP
+  ======================================================= */
+
+  useEffect(() => {
+    return () => {
+      stopSpeakingRef.current();
+
+      stopListening();
+    };
+  }, [
+    stopListening,
+  ]);
+
+  /* =======================================================
+     INPUT CHANGE
+  ======================================================= */
+
+  const handleInputChange = useCallback(
+    (value: string) => {
+      if (isSpeaking) {
+        stopAERIXSpeech();
+      }
+
+      setInput(value);
+    },
+    [
+      isSpeaking,
+      stopAERIXSpeech,
+      setInput,
+    ]
+  );
+
+  /* =======================================================
+     SEND MESSAGE
+  ======================================================= */
+
+  const handleSend = useCallback(() => {
+    if (!input.trim() || isTyping) {
+      return;
+    }
+
+    stopListening();
+
+    stopAERIXSpeech();
+
+    sendMessage();
+
+  }, [
+    input,
+    isTyping,
+    sendMessage,
+    stopListening,
+    stopAERIXSpeech,
+  ]);
+
+  /* =======================================================
+     QUICK PROMPTS
+  ======================================================= */
+
+  const handleQuickPrompt = useCallback(
+    (prompt: string) => {
+      stopListening();
+
+      stopAERIXSpeech();
+
+      setInput(prompt);
+
+      window.setTimeout(() => {
+        sendMessage(prompt);
+      }, 50);
+
+    },
+    [
+      sendMessage,
+      setInput,
+      stopAERIXSpeech,
+      stopListening,
+    ]
+  );
+
+  /* =======================================================
+     NEW CONVERSATION
+  ======================================================= */
+
+  const handleNewChat = useCallback(() => {
+    stopAERIXSpeech();
+
+    stopListening();
+
+    clearError();
+
+    setEditingChatId(null);
+
+    setEditingTitle("");
+
+    setActiveTab("chat");
+
     startNewChat();
+
+  }, [
+    startNewChat,
+    stopAERIXSpeech,
+    stopListening,
+    clearError,
+  ]);
+
+  /* =======================================================
+     SWITCH CONVERSATION
+  ======================================================= */
+
+  const handleSwitchChat = (id: string) => {
+    stopAERIXSpeech();
+
+    stopListening();
+
+    switchChat(id);
+
+    setActiveTab("chat");
+
+    setEditingChatId(null);
+
+    setEditingTitle("");
   };
 
   /* =======================================================
-     MESSAGE SPEAKER
+     DELETE CONVERSATION
   ======================================================= */
 
-  const handleSpeakMessage = (content: string) => {
-    if (isSpeaking) {
-      stopSpeaking();
+  const handleDeleteChat = (id: string) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this conversation?"
+    );
+
+    if (!confirmed) return;
+
+    stopAERIXSpeech();
+
+    removeChat(id);
+
+    setEditingChatId(null);
+
+    setEditingTitle("");
+  };
+
+  /* =======================================================
+     RENAME CONVERSATION
+  ======================================================= */
+
+  const handleRename = (id: string) => {
+    if (!editingTitle.trim()) {
+      setEditingChatId(null);
+
+      return;
+    }
+
+    renameChat(
+      id,
+      editingTitle.trim()
+    );
+
+    setEditingChatId(null);
+
+    setEditingTitle("");
+  };
+
+  /* =======================================================
+     VOICE CONTROL
+  ======================================================= */
+
+  const handleVoiceToggle = () => {
+    if (isListening) {
+      stopListening();
+
     } else {
-      speakResponse(content);
+      stopAERIXSpeech();
+
+      startListening();
     }
   };
 
   /* =======================================================
-     QUICK PROMPT
+     CLOSE DASHBOARD
   ======================================================= */
 
-  const handleQuickQuestion = (prompt: string) => {
-    void handleSend(prompt);
+  const handleClose = () => {
+    setIsOpen(false);
+
+    stopListening();
+
+    stopAERIXSpeech();
   };
 
   /* =======================================================
-     RENDER
+     SIDEBAR NAVIGATION
+  ======================================================= */
+
+  const handleNavigation = (
+    tab: DashboardTab
+  ) => {
+    setActiveTab(tab);
+
+    if (tab === "chat") {
+      setEditingChatId(null);
+
+      setEditingTitle("");
+    }
+  };
+
+  /* =======================================================
+     DASHBOARD
   ======================================================= */
 
   return (
     <div className="archit-ai">
 
-      {/* FLOATING ASSISTANT BUTTON */}
+      {/* FLOATING LAUNCHER */}
 
       <AnimatePresence>
         {!isOpen && (
           <motion.button
             className="archit-ai-trigger"
-            type="button"
-            aria-label="Open ArchitAI assistant"
             onClick={() => setIsOpen(true)}
-            initial={{ opacity: 0, scale: 0.7, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.7 }}
-            whileHover={{ scale: 1.06, y: -4 }}
-            whileTap={{ scale: 0.94 }}
+            initial={{
+              opacity: 0,
+              scale: 0.7,
+              y: 20,
+            }}
+            animate={{
+              opacity: 1,
+              scale: 1,
+              y: 0,
+            }}
+            exit={{
+              opacity: 0,
+              scale: 0.7,
+            }}
+            whileHover={{
+              scale: 1.07,
+            }}
+            whileTap={{
+              scale: 0.94,
+            }}
+            aria-label="Open AERIX AI assistant"
+            aria-expanded={isOpen}
+            title="Open AERIX"
           >
-            <Bot size={29} />
+            <span className="archit-ai-trigger-glow" />
 
-            <span className="archit-ai-online" />
+            <Bot
+              size={27}
+              strokeWidth={1.8}
+            />
+
+            <span className="archit-ai-trigger-indicator" />
+
           </motion.button>
         )}
       </AnimatePresence>
 
-      {/* CHAT WINDOW */}
+      {/* AERIX CHAT DASHBOARD */}
 
       <AnimatePresence>
         {isOpen && (
-          <motion.div
-            className="archit-ai-window"
-            role="dialog"
-            aria-label="ArchitAI assistant"
-            aria-modal="false"
+          <motion.section
+            className="archit-ai-window archit-ai-dashboard"
             initial={{
               opacity: 0,
-              y: 25,
-              scale: 0.96,
+              scale: 0.97,
+              y: 15,
             }}
             animate={{
               opacity: 1,
-              y: 0,
               scale: 1,
+              y: 0,
             }}
             exit={{
               opacity: 0,
-              y: 20,
               scale: 0.97,
+              y: 15,
             }}
             transition={{
-              duration: 0.28,
+              duration: 0.3,
               ease: "easeOut",
             }}
+            aria-label="AERIX AI dashboard"
           >
 
-            {/* HEADER */}
+            {/* LEFT SIDEBAR */}
 
-            <header className="archit-ai-header">
+            <aside className="archit-ai-sidebar">
 
-              <div className="archit-ai-brand">
+              <div className="archit-ai-sidebar-brand">
 
-                <div className="archit-ai-logo">
-                  <Bot />
+                <div className="archit-ai-sidebar-logo">
+                  <Sparkles size={36} />
                 </div>
 
-                <div>
-                  <div className="archit-ai-title">
-                    ArchitAI <span style={{
-                      color: "#22d3ee",
-                      fontSize: "11px",
-                      marginLeft: "3px",
-                    }}>AI</span>
-                  </div>
+                <div className="archit-ai-sidebar-brand-text">
+                  <h1>AERIX</h1>
 
-                  <div className="archit-ai-status">
-                    PERSONAL AI ASSISTANT
-                  </div>
+                  <span>
+                    ARCHITVERSE
+                  </span>
                 </div>
 
               </div>
 
-              <div className="archit-ai-header-actions">
+              {/* NAVIGATION */}
+
+              <nav className="archit-ai-sidebar-nav">
 
                 <button
-                  type="button"
-                  title="New chat"
-                  aria-label="Start new chat"
-                  onClick={startNewChat}
+                  className={`archit-ai-sidebar-nav-button ${
+                    activeTab === "chat" ? "active" : ""
+                  }`}
+                  onClick={() =>
+                    handleNavigation("chat")
+                  }
                 >
-                  <Plus />
+                  <MessageCircle size={21} />
+                  <span>Chat</span>
                 </button>
 
                 <button
-                  type="button"
-                  title="Clear conversation"
-                  aria-label="Clear conversation"
-                  onClick={clearChat}
+                  className={`archit-ai-sidebar-nav-button ${
+                    activeTab === "history" ? "active" : ""
+                  }`}
+                  onClick={() =>
+                    handleNavigation("history")
+                  }
                 >
-                  <Trash2 />
+                  <History size={21} />
+                  <span>History</span>
+
+                  {conversations.length > 0 && (
+                    <span className="archit-ai-sidebar-count">
+                      {conversations.length}
+                    </span>
+                  )}
                 </button>
 
                 <button
+                  className="archit-ai-sidebar-nav-button"
                   type="button"
-                  title="Close assistant"
-                  aria-label="Close assistant"
-                  onClick={() => setIsOpen(false)}
+                  disabled
+                  title="Tools coming soon"
                 >
-                  <X />
+                  <LayoutGrid size={21} />
+                  <span>Tools</span>
+
+                  <span className="archit-ai-coming-soon">
+                    Soon
+                  </span>
                 </button>
 
-              </div>
-
-            </header>
-
-            {/* MESSAGES */}
-
-            <main
-              className="archit-ai-messages"
-              aria-live="polite"
-            >
-
-              {/* WELCOME SCREEN */}
-
-              {!hasConversation && messages.length === 0 && (
-                <motion.section
-                  className="archit-ai-welcome"
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.45 }}
+                <button
+                  className="archit-ai-sidebar-nav-button"
+                  type="button"
+                  disabled
+                  title="Settings coming soon"
                 >
+                  <Settings size={21} />
+                  <span>Settings</span>
+                </button>
 
-                  <div
-                    style={{
-                      color: "#8297b2",
-                      fontSize: "10px",
-                      fontWeight: 700,
-                      letterSpacing: "3px",
-                      marginBottom: "15px",
+              </nav>
+
+              {/* NEW CHAT */}
+
+              <button
+                className="archit-ai-sidebar-new-chat"
+                onClick={handleNewChat}
+              >
+                <MessageSquarePlus size={18} />
+                <span>New conversation</span>
+              </button>
+
+              {/* CHAT HISTORY */}
+
+              <AnimatePresence>
+                {activeTab === "history" && (
+                  <motion.div
+                    className="archit-ai-sidebar-history"
+                    initial={{
+                      opacity: 0,
+                      height: 0,
+                    }}
+                    animate={{
+                      opacity: 1,
+                      height: "auto",
+                    }}
+                    exit={{
+                      opacity: 0,
+                      height: 0,
                     }}
                   >
-                    <Sparkles
-                      size={15}
-                      style={{
-                        display: "inline",
-                        verticalAlign: "middle",
-                        color: "#22d3ee",
-                        marginRight: "9px",
-                      }}
-                    />
-                    YOUR PERSONAL AI EXPERIENCE
-                  </div>
 
-                  <div className="archit-ai-welcome-icon">
-                    <BrainCircuit />
-                  </div>
+                    <div className="archit-ai-sidebar-history-heading">
+                      <span>RECENT CONVERSATIONS</span>
+                      <span>{conversations.length}</span>
+                    </div>
 
-                  <h1>
-                    How can I help you?
-                  </h1>
+                    <div className="archit-ai-sidebar-history-list">
 
-                  <p>
-                    Ask me about Archit's work, projects,
-                    technical expertise, or anything
-                    you'd like to explore.
-                  </p>
+                      {conversations.length === 0 ? (
+                        <div className="archit-ai-sidebar-history-empty">
+                          <Clock3 size={19} />
+                          <span>No conversations yet</span>
+                        </div>
+                      ) : (
+                        conversations.map((conversation) => (
+                          <div
+                            key={conversation.id}
+                            className={`archit-ai-history-item ${
+                              activeChatId === conversation.id
+                                ? "active"
+                                : ""
+                            }`}
+                          >
 
-                </motion.section>
-              )}
+                            <button
+                              className="archit-ai-history-select"
+                              onClick={() =>
+                                handleSwitchChat(
+                                  conversation.id
+                                )
+                              }
+                            >
+                              <MessageCircle size={15} />
 
-              {/* QUICK QUESTIONS */}
+                              <span className="archit-ai-history-text">
+                                <strong>
+                                  {conversation.title}
+                                </strong>
 
-              {!hasConversation && messages.length === 0 && (
-                <motion.section
-                  className="archit-ai-quick"
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.4,
-                    delay: 0.12,
-                  }}
+                                <small>
+                                  {formatConversationDate(
+                                    conversation.updatedAt
+                                  )}
+                                </small>
+                              </span>
+
+                            </button>
+
+                            {editingChatId === conversation.id ? (
+                              <div className="archit-ai-rename">
+
+                                <input
+                                  value={editingTitle}
+                                  onChange={(event) =>
+                                    setEditingTitle(
+                                      event.target.value
+                                    )
+                                  }
+                                  onKeyDown={(event) => {
+                                    if (event.key === "Enter") {
+                                      handleRename(
+                                        conversation.id
+                                      );
+                                    }
+
+                                    if (event.key === "Escape") {
+                                      setEditingChatId(null);
+                                      setEditingTitle("");
+                                    }
+                                  }}
+                                  autoFocus
+                                  aria-label="Conversation title"
+                                />
+
+                                <button
+                                  onClick={() =>
+                                    handleRename(
+                                      conversation.id
+                                    )
+                                  }
+                                  aria-label="Save title"
+                                >
+                                  <Check size={14} />
+                                </button>
+
+                              </div>
+                            ) : (
+                              <div className="archit-ai-history-actions">
+
+                                <button
+                                  onClick={() => {
+                                    setEditingChatId(
+                                      conversation.id
+                                    );
+
+                                    setEditingTitle(
+                                      conversation.title
+                                    );
+                                  }}
+                                  aria-label="Rename conversation"
+                                  title="Rename"
+                                >
+                                  <Pencil size={13} />
+                                </button>
+
+                                <button
+                                  onClick={() =>
+                                    handleDeleteChat(
+                                      conversation.id
+                                    )
+                                  }
+                                  aria-label="Delete conversation"
+                                  title="Delete"
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+
+                              </div>
+                            )}
+
+                          </div>
+                        ))
+                      )}
+
+                    </div>
+
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* PRO CARD */}
+
+              <div className="archit-ai-sidebar-pro">
+
+                <div className="archit-ai-sidebar-pro-heading">
+                  <Crown size={21} />
+                  <span>AERIX PRO</span>
+                </div>
+
+                <p>
+                  Unlock more possibilities with AERIX.
+                </p>
+
+                <button
+                  type="button"
+                  disabled
+                  title="Upgrade options coming soon"
                 >
+                  Explore Pro
+                  <Zap size={14} />
+                </button>
 
-                  <div className="archit-ai-quick-title">
-                    EXPLORE ARCHIT
-                  </div>
+              </div>
 
-                  <div className="archit-ai-quick-list">
+              {/* PROFILE */}
 
-                    {QUICK_QUESTIONS.map((question) => {
-                      const Icon = question.icon;
+              <div className="archit-ai-sidebar-profile">
 
-                      return (
-                        <motion.button
-                          key={question.title}
-                          type="button"
-                          onClick={() =>
-                            handleQuickQuestion(
-                              question.prompt
+                <div className="archit-ai-sidebar-profile-avatar">
+                  AD
+                  <span />
+                </div>
+
+                <div className="archit-ai-sidebar-profile-info">
+                  <strong>Archit Deep</strong>
+
+                  <span>
+                    <i />
+                    Online
+                  </span>
+                </div>
+
+                <ChevronDown size={15} />
+
+              </div>
+
+            </aside>
+
+            {/* MAIN DASHBOARD CONTENT */}
+
+            <main className="archit-ai-dashboard-content">
+
+              <ChatHeader
+                title="AERIX"
+                isHistoryOpen={activeTab === "history"}
+                onNewChat={handleNewChat}
+                onToggleHistory={() =>
+                  setActiveTab((previous) =>
+                    previous === "history"
+                      ? "chat"
+                      : "history"
+                  )
+                }
+                onClose={handleClose}
+              />
+
+              {/* STATUS */}
+
+              <div className="archit-ai-dashboard-status">
+
+                <span className="archit-ai-dashboard-online">
+                  <i />
+                  Online
+                </span>
+
+                <span className="archit-ai-dashboard-status-divider" />
+
+                <span className="archit-ai-dashboard-powered">
+                  <Sparkles size={19} />
+                  Powered by Gemini AI
+                </span>
+
+              </div>
+
+              {/* CHAT AREA */}
+
+              <div className="archit-ai-main">
+
+                <div className="archit-ai-message-list">
+
+                  {!hasMessages ? (
+
+                    <div className="archit-ai-welcome">
+
+                      <motion.div
+                        className="archit-ai-welcome-avatar"
+                        initial={{
+                          opacity: 0,
+                          scale: 0.8,
+                          y: 15,
+                        }}
+                        animate={{
+                          opacity: 1,
+                          scale: 1,
+                          y: 0,
+                        }}
+                        transition={{
+                          duration: 0.5,
+                        }}
+                      >
+
+                        <div className="archit-ai-welcome-avatar-inner">
+                          <Bot size={48} />
+                        </div>
+
+                        <span className="archit-ai-welcome-avatar-glow" />
+
+                      </motion.div>
+
+                      <div className="archit-ai-welcome-status">
+                        <span className="archit-ai-status-dot" />
+                        INTELLIGENCE ONLINE
+                      </div>
+
+                      <h2>
+                        Welcome to{" "}
+
+                        <span className="archit-ai-gradient-text">
+                          Architverse!
+                        </span>
+                      </h2>
+
+                      <p className="archit-ai-welcome-description">
+                        I'm AERIX, Archit's personal AI assistant.
+                        Ask me about his projects, skills, education
+                        and professional journey.
+                      </p>
+
+                      <QuickPrompts
+                        onSelect={handleQuickPrompt}
+                      />
+
+                    </div>
+
+                  ) : (
+
+                    <div className="archit-ai-active-conversation">
+
+                      <div className="archit-ai-date-divider">
+                        <span>Conversation</span>
+                      </div>
+
+                      {messages.map((message) => (
+                        <ChatMessage
+                          key={message.id}
+                          message={message}
+                          onSpeak={(text) =>
+                            handleSpeak(
+                              message.id,
+                              text
                             )
                           }
-                          whileHover={{ y: -3 }}
-                          whileTap={{ scale: 0.97 }}
-                        >
-                          <Icon />
+                          onStop={stopAERIXSpeech}
+                          isSpeaking={
+                            isSpeaking &&
+                            message.id ===
+                              currentlySpeakingMessageId
+                          }
+                          isSpeechSupported={isSpeechSupported}
+                        />
+                      ))}
 
-                          <strong>
-                            {question.title}
-                          </strong>
-
-                          <span>
-                            {question.description}
-                          </span>
-                        </motion.button>
-                      );
-                    })}
-
-                  </div>
-
-                </motion.section>
-              )}
-
-              {/* CONVERSATION MESSAGES */}
-
-              {messages.map((message) => (
-                <motion.div
-                  key={message.id}
-                  className={`archit-ai-message ${
-                    message.role === "user" ? "user" : ""
-                  }`}
-                  initial={{
-                    opacity: 0,
-                    y: 12,
-                  }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                  }}
-                  transition={{ duration: 0.25 }}
-                >
-
-                  {message.role === "assistant" && (
-                    <div className="archit-ai-avatar">
-                      <Bot />
-                    </div>
-                  )}
-
-                  <div className="archit-ai-bubble">
-                    {message.content}
-                  </div>
-
-                  {message.role === "assistant" && (
-                    <button
-                      type="button"
-                      className="archit-ai-listen"
-                      title="Read response aloud"
-                      aria-label="Read response aloud"
-                      onClick={() =>
-                        handleSpeakMessage(message.content)
-                      }
-                    >
-                      {isSpeaking ? (
-                        <VolumeX />
-                      ) : (
-                        <Volume2 />
+                      {isTyping && (
+                        <TypingIndicator />
                       )}
-                    </button>
+
+                      {error && (
+                        <div className="archit-ai-error">
+
+                          <div className="archit-ai-error-content">
+
+                            <span className="archit-ai-error-icon">
+                              <RefreshCw size={16} />
+                            </span>
+
+                            <div>
+                              <strong>
+                                Something went wrong
+                              </strong>
+
+                              <p>{error}</p>
+                            </div>
+
+                          </div>
+
+                          <button
+                            onClick={retryLastMessage}
+                            className="archit-ai-retry"
+                          >
+                            <RefreshCw size={14} />
+                            Try again
+                          </button>
+
+                        </div>
+                      )}
+
+                    </div>
                   )}
 
-                </motion.div>
-              ))}
+                  <div ref={messageEndRef} />
 
-              {/* TYPING INDICATOR */}
+                </div>
 
-              <AnimatePresence>
-                {isTyping && (
-                  <motion.div
-                    className="archit-ai-message"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                  >
+                {/* MESSAGE COMPOSER */}
 
-                    <div className="archit-ai-avatar">
-                      <Bot />
-                    </div>
+                <div className="archit-ai-input-container">
 
-                    <div
-                      className="archit-ai-typing"
-                      aria-label="ArchitAI is thinking"
-                    >
-                      <span />
-                      <span />
-                      <span />
-                    </div>
+                  <ChatInput
+                    value={input}
+                    onChange={handleInputChange}
+                    onSend={handleSend}
+                    disabled={false}
+                    isListening={isListening}
+                    isVoiceSupported={isVoiceSupported}
+                    onVoiceToggle={handleVoiceToggle}
+                    voiceError={voiceError}
+                  />
 
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  <div className="archit-ai-input-disclaimer">
 
-              {/* ERROR NOTICE */}
+                    <span className="archit-ai-footer-dot" />
 
-              <AnimatePresence>
-                {error && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    style={{
-                      padding: "9px 12px",
-                      borderRadius: "11px",
-                      border: "1px solid rgba(251,113,133,0.2)",
-                      background: "rgba(251,113,133,0.06)",
-                      color: "#fda4af",
-                      fontSize: "11px",
-                      lineHeight: 1.6,
-                    }}
-                  >
-                    {error}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                    <ShieldCheck size={14} />
 
-              <div ref={messagesEndRef} />
+                    <span>Secure & Private</span>
+
+                    <span className="archit-ai-disclaimer-separator">
+                      |
+                    </span>
+
+                    <Zap size={14} />
+
+                    <span>Powered by Gemini</span>
+
+                    <span className="archit-ai-disclaimer-separator">
+                      |
+                    </span>
+
+                    <Box size={14} />
+
+                    <span>Architverse AI</span>
+
+                  </div>
+
+                </div>
+
+              </div>
 
             </main>
 
-            {/* INPUT AREA */}
-
-            <form
-              className="archit-ai-input-area"
-              onSubmit={handleSubmit}
-            >
-
-              <div className="archit-ai-input-box">
-
-                <textarea
-                  ref={inputRef}
-                  value={input}
-                  onChange={(event) =>
-                    setInput(event.target.value)
-                  }
-                  onKeyDown={handleKeyDown}
-                  placeholder="Message ArchitAI..."
-                  rows={1}
-                  disabled={isTyping}
-                  aria-label="Message ArchitAI"
-                />
-
-                <button
-                  type="button"
-                  className={`archit-ai-microphone ${
-                    isListening ? "listening" : ""
-                  }`}
-                  onClick={toggleVoiceInput}
-                  title={
-                    isListening
-                      ? "Stop voice input"
-                      : "Start voice input"
-                  }
-                  aria-label={
-                    isListening
-                      ? "Stop voice input"
-                      : "Start voice input"
-                  }
-                >
-                  {isListening ? (
-                    <MicOff />
-                  ) : (
-                    <Mic />
-                  )}
-                </button>
-
-                <button
-                  type="submit"
-                  disabled={!input.trim() || isTyping}
-                  aria-label="Send message"
-                  title="Send message"
-                >
-                  {isTyping ? (
-                    <Loader2 className="ai-send-loader" />
-                  ) : (
-                    <Send />
-                  )}
-                </button>
-
-              </div>
-
-              {/* FOOTER */}
-
-              <div className="archit-ai-footer">
-
-                <span>
-                  <Sparkles />
-                  Powered by AI
-                </span>
-
-                <span>
-                  {isListening
-                    ? "LISTENING..."
-                    : isSpeaking
-                      ? "SPEAKING..."
-                      : "ENTER TO SEND"}
-                </span>
-
-              </div>
-
-            </form>
-
-          </motion.div>
+          </motion.section>
         )}
       </AnimatePresence>
 

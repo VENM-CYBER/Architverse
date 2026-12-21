@@ -1,0 +1,456 @@
+/* =========================================
+   ARCHITVERSE — RESUME MANAGER
+========================================= */
+
+.resume-manager {
+  width: 100%;
+  color: #f4f4fb;
+}
+
+.resume-manager-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.resume-eyebrow {
+  display: inline-block;
+  color: #8585a5;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.resume-manager-heading h2 {
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 750;
+  letter-spacing: -1.2px;
+  margin: 0 0 8px;
+}
+
+.resume-manager-heading p {
+  color: #9292aa;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.resume-status-badge {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 15px;
+  border: 1px solid rgba(105, 220, 170, 0.16);
+  border-radius: 30px;
+  background: rgba(65, 190, 135, 0.07);
+  color: #80dfb2;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.resume-status-badge span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #65e5a7;
+  box-shadow: 0 0 10px rgba(101, 229, 167, 0.7);
+}
+
+/* GRID */
+
+.resume-manager-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  align-items: stretch;
+}
+
+.resume-upload-panel,
+.resume-details-panel {
+  position: relative;
+  padding: 27px;
+  border: 1px solid rgba(155, 155, 200, 0.12);
+  border-radius: 17px;
+  background: linear-gradient(
+    145deg,
+    rgba(23, 23, 43, 0.94),
+    rgba(12, 12, 27, 0.97)
+  );
+  min-width: 0;
+}
+
+.resume-panel-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #a9a5ff;
+  background: rgba(119, 110, 255, 0.12);
+  border: 1px solid rgba(119, 110, 255, 0.17);
+  margin-bottom: 21px;
+}
+
+.resume-upload-panel h3,
+.resume-details-header h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 9px;
+  letter-spacing: -0.4px;
+}
+
+.resume-upload-panel > p {
+  color: #9292aa;
+  font-size: 12px;
+  line-height: 1.8;
+  max-width: 390px;
+  margin: 0 0 25px;
+}
+
+/* UPLOAD AREA */
+
+.resume-upload-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 25px 15px;
+  border: 1px dashed rgba(143, 137, 255, 0.35);
+  border-radius: 13px;
+  background: rgba(113, 104, 255, 0.035);
+  color: #a8a3ff;
+  text-align: center;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.resume-upload-area:hover {
+  border-color: rgba(143, 137, 255, 0.7);
+  background: rgba(113, 104, 255, 0.07);
+}
+
+.resume-upload-area > svg {
+  margin-bottom: 13px;
+}
+
+.resume-upload-area strong {
+  color: #f1f0ff;
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+
+.resume-upload-area > span {
+  color: #85859d;
+  font-size: 11px;
+  margin-bottom: 20px;
+}
+
+.resume-upload-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #7770f7, #6259df);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.resume-upload-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 22px rgba(106, 96, 255, 0.25);
+}
+
+.resume-upload-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* SECURITY NOTE */
+
+.resume-upload-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 20px;
+  color: #8c9eaa;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.resume-upload-info svg {
+  flex-shrink: 0;
+  color: #75d6a7;
+}
+
+/* CURRENT RESUME */
+
+.resume-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.resume-details-header .resume-eyebrow {
+  margin-bottom: 8px;
+}
+
+.resume-details-header > svg {
+  color: #918aff;
+}
+
+.resume-file-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px;
+  border: 1px solid rgba(145, 137, 255, 0.15);
+  border-radius: 12px;
+  background: rgba(112, 103, 255, 0.055);
+}
+
+.resume-file-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(255, 110, 110, 0.1);
+  color: #ff8888;
+}
+
+.resume-file-information {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.resume-file-information strong {
+  overflow: hidden;
+  color: #f2f1ff;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resume-file-information span {
+  color: #85859d;
+  font-size: 10px;
+}
+
+.resume-file-check {
+  color: #70dba9;
+  flex-shrink: 0;
+}
+
+/* DATE */
+
+.resume-date {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 0;
+  border-bottom: 1px solid rgba(150, 150, 190, 0.1);
+}
+
+.resume-date span {
+  color: #85859d;
+  font-size: 11px;
+}
+
+.resume-date strong {
+  color: #d7d5ed;
+  font-size: 11px;
+  text-align: right;
+}
+
+/* ACTIONS */
+
+.resume-document-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.resume-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  padding: 12px 10px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.resume-action-button.primary {
+  border: 1px solid #7770f7;
+  background: #6d65e9;
+  color: white;
+}
+
+.resume-action-button.secondary {
+  border: 1px solid rgba(150, 150, 190, 0.2);
+  background: rgba(255, 255, 255, 0.025);
+  color: #c4c2dc;
+}
+
+.resume-action-button:hover {
+  transform: translateY(-2px);
+}
+
+/* EMPTY STATE */
+
+.resume-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 205px;
+  text-align: center;
+  color: #777795;
+}
+
+.resume-empty-state > svg {
+  margin-bottom: 14px;
+  color: #7770e8;
+}
+
+.resume-empty-state h4 {
+  color: #e7e5fa;
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+
+.resume-empty-state p {
+  max-width: 250px;
+  color: #85859d;
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* REFRESH */
+
+.resume-refresh-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 25px;
+  padding: 11px;
+  border: 1px solid rgba(150, 150, 190, 0.13);
+  border-radius: 9px;
+  background: transparent;
+  color: #9292aa;
+  font-size: 11px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.resume-refresh-button:hover:not(:disabled) {
+  color: #c3beff;
+  border-color: rgba(145, 137, 255, 0.4);
+}
+
+.resume-refresh-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* NOTIFICATIONS */
+
+.resume-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  margin-bottom: 20px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.resume-notice.success {
+  color: #80dfb2;
+  border: 1px solid rgba(101, 229, 167, 0.18);
+  background: rgba(65, 190, 135, 0.07);
+}
+
+.resume-notice.error {
+  color: #ff9999;
+  border: 1px solid rgba(255, 110, 110, 0.2);
+  background: rgba(255, 80, 80, 0.07);
+}
+
+/* LOADING */
+
+.resume-manager-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 250px;
+  color: #a6a3d2;
+  font-size: 13px;
+}
+
+.resume-spinner {
+  animation: resume-spin 1s linear infinite;
+}
+
+@keyframes resume-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .resume-manager-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .resume-manager-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .resume-upload-panel,
+  .resume-details-panel {
+    padding: 20px;
+  }
+
+  .resume-document-actions {
+    flex-direction: column;
+  }
+
+  .resume-date {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .resume-date strong {
+    text-align: left;
+  }
+}

@@ -10,6 +10,10 @@ import {
   X,
 } from "lucide-react";
 
+/* =========================================================
+   SPEECH RECOGNITION TYPES
+========================================================= */
+
 type RecognitionResult = {
   transcript: string;
   confidence?: number;
@@ -50,6 +54,10 @@ declare global {
   }
 }
 
+/* =========================================================
+   COMPONENT PROPS
+========================================================= */
+
 interface VoiceAssistantProps {
   onTranscript?: (text: string) => void;
   response?: string;
@@ -65,6 +73,21 @@ type VoiceStatus =
   | "unsupported"
   | "error";
 
+/* =========================================================
+   ANIMATION CONFIGURATION
+========================================================= */
+
+const WAVEFORM_BARS = Array.from({ length: 15 }, (_, index) => ({
+  id: index,
+  height: 8 + ((index * 7) % 17),
+  duration: 0.45 + ((index % 5) * 0.1),
+  delay: index * 0.04,
+}));
+
+/* =========================================================
+   VOICE ASSISTANT
+========================================================= */
+
 export default function VoiceAssistant({
   onTranscript,
   response,
@@ -73,17 +96,21 @@ export default function VoiceAssistant({
   language = "en-IN",
 }: VoiceAssistantProps) {
   const [status, setStatus] = useState<VoiceStatus>("idle");
+
   const [transcript, setTranscript] = useState("");
   const [interimTranscript, setInterimTranscript] = useState("");
+
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoice, setSelectedVoice] = useState("");
+
   const [showVoiceOptions, setShowVoiceOptions] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   const recognitionRef = useRef<RecognitionInstance | null>(null);
+
   const onTranscriptRef = useRef(onTranscript);
-  const responseRef = useRef(response);
-  const mountedRef = useRef(true);
+  const mountedRef = useRef(false);
+
   const lastSpokenResponseRef = useRef("");
   const speechIdRef = useRef(0);
 
@@ -91,24 +118,54 @@ export default function VoiceAssistant({
   const isSpeaking = status === "speaking";
   const isActive = isListening || isSpeaking;
 
+  /* =======================================================
+     KEEP CALLBACK REFERENCE UPDATED
+  ======================================================= */
+
   useEffect(() => {
     onTranscriptRef.current = onTranscript;
   }, [onTranscript]);
 
-  useEffect(() => {
-    responseRef.current = response;
-  }, [response]);
+  /* =======================================================
+     MOUNT STATUS
+  ======================================================= */
 
-  // Load available system voices.
   useEffect(() => {
-    if (!("speechSynthesis" in window)) return;
+    mountedRef.current = true;
+
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  /* =======================================================
+     LOAD AVAILABLE SYSTEM VOICES
+  ======================================================= */
+
+  useEffect(() => {
+    if (!("speechSynthesis" in window)) {
+      return;
+    }
 
     const loadVoices = () => {
-      const availableVoices = window.speechSynthesis.getVoices();
+      const availableVoices =
+        window.speechSynthesis.getVoices();
+
+      if (!mountedRef.current) return;
 
       setVoices(availableVoices);
 
-      if (availableVoices.length > 0 && !selectedVoice) {
+      setSelectedVoice((currentVoice) => {
+        if (currentVoice) {
+          const existingVoice = availableVoices.find(
+            (voice) => voice.name === currentVoice
+          );
+
+          if (existingVoice) {
+            return currentVoice;
+          }
+        }
+
         const preferredVoice =
           availableVoices.find((voice) =>
             voice.lang.toLowerCase().includes("en-in")
@@ -118,20 +175,29 @@ export default function VoiceAssistant({
           ) ||
           availableVoices[0];
 
-        setSelectedVoice(preferredVoice.name);
-      }
+        return preferredVoice?.name || "";
+      });
     };
 
     loadVoices();
 
-    window.speechSynthesis.onvoiceschanged = loadVoices;
+    window.speechSynthesis.addEventListener(
+      "voiceschanged",
+      loadVoices
+    );
 
     return () => {
-      window.speechSynthesis.onvoiceschanged = null;
+      window.speechSynthesis.removeEventListener(
+        "voiceschanged",
+        loadVoices
+      );
     };
-  }, [selectedVoice]);
+  }, []);
 
-  // Initialize speech recognition.
+  /* =======================================================
+     INITIALIZE SPEECH RECOGNITION
+  ======================================================= */
+
   useEffect(() => {
     const SpeechRecognition =
       window.SpeechRecognition ||
@@ -153,14 +219,18 @@ export default function VoiceAssistant({
       let finalText = "";
       let temporaryText = "";
 
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const result = event.results[i];
-        const text = result[0]?.transcript || "";
+      for (
+        let index = event.resultIndex;
+        index < event.results.length;
+        index++
+      ) {
+        const result = event.results[index];
+        const resultText = result[0]?.transcript || "";
 
         if (result.isFinal) {
-          finalText += text;
+          finalText += resultText;
         } else {
-          temporaryText += text;
+          temporaryText += resultText;
         }
       }
 
@@ -173,8 +243,12 @@ export default function VoiceAssistant({
       if (finalText.trim()) {
         const cleanText = finalText.trim();
 
-        setTranscript(cleanText);
+        setTranscript((previous) =>
+          previous ? `${previous} ${cleanText}` : cleanText
+        );
+
         setInterimTranscript("");
+
         onTranscriptRef.current?.(cleanText);
       }
     };
@@ -186,11 +260,23 @@ export default function VoiceAssistant({
       setInterimTranscript("");
 
       const messages: Record<string, string> = {
-        "not-allowed": "Microphone permission was denied.",
-        "no-speech": "No speech detected. Please try again.",
-        "audio-capture": "No microphone was found.",
-        network: "Speech recognition network error.",
-        aborted: "Voice recognition was interrupted.",
+        "not-allowed":
+          "Microphone permission was denied.",
+
+        "service-not-allowed":
+          "Speech recognition service is not allowed.",
+
+        "no-speech":
+          "No speech detected. Please try again.",
+
+        "audio-capture":
+          "No microphone was found.",
+
+        network:
+          "Speech recognition network error.",
+
+        aborted:
+          "Voice recognition was interrupted.",
       };
 
       setErrorMessage(
@@ -205,39 +291,63 @@ export default function VoiceAssistant({
       setStatus((current) =>
         current === "listening" ? "idle" : current
       );
+
+      setInterimTranscript("");
     };
 
     recognitionRef.current = recognition;
 
     return () => {
-      mountedRef.current = false;
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
 
       recognition.abort();
 
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      recognitionRef.current = null;
     };
   }, [language]);
 
+  /* =======================================================
+     STOP SPEECH OUTPUT
+  ======================================================= */
+
   const stopSpeaking = useCallback(() => {
+    speechIdRef.current += 1;
+
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
 
-    speechIdRef.current += 1;
-    setStatus("idle");
+    setStatus((current) =>
+      current === "speaking" ? "idle" : current
+    );
   }, []);
+
+  /* =======================================================
+     STOP MICROPHONE
+  ======================================================= */
 
   const stopListening = useCallback(() => {
     recognitionRef.current?.stop();
+
     setStatus("idle");
     setInterimTranscript("");
   }, []);
 
+  /* =======================================================
+     START MICROPHONE
+  ======================================================= */
+
   const startListening = useCallback(() => {
-    if (!recognitionRef.current) {
-      setErrorMessage("Voice recognition is not available.");
+    const recognition = recognitionRef.current;
+
+    if (!recognition) {
+      setErrorMessage(
+        "Voice recognition is not available."
+      );
+
+      setStatus("error");
       return;
     }
 
@@ -248,22 +358,34 @@ export default function VoiceAssistant({
     setInterimTranscript("");
 
     try {
-      recognitionRef.current.start();
+      recognition.start();
       setStatus("listening");
     } catch (error) {
-      console.error("Voice recognition error:", error);
+      console.error(
+        "AERIX voice recognition error:",
+        error
+      );
+
       setStatus("error");
+
       setErrorMessage(
         "Unable to start the microphone. Please try again."
       );
     }
   }, [stopSpeaking]);
 
+  /* =======================================================
+     TEXT TO SPEECH
+  ======================================================= */
+
   const speak = useCallback(
     (text: string) => {
       const cleanText = text?.trim();
 
-      if (!cleanText || !("speechSynthesis" in window)) {
+      if (
+        !cleanText ||
+        !("speechSynthesis" in window)
+      ) {
         return;
       }
 
@@ -273,7 +395,9 @@ export default function VoiceAssistant({
 
       const currentSpeechId = ++speechIdRef.current;
 
-      const utterance = new SpeechSynthesisUtterance(cleanText);
+      const utterance = new SpeechSynthesisUtterance(
+        cleanText
+      );
 
       utterance.lang = language;
       utterance.rate = 1;
@@ -294,6 +418,7 @@ export default function VoiceAssistant({
           speechIdRef.current === currentSpeechId
         ) {
           setStatus("speaking");
+          setErrorMessage("");
         }
       };
 
@@ -314,7 +439,10 @@ export default function VoiceAssistant({
           event.error !== "interrupted"
         ) {
           setStatus("error");
-          setErrorMessage("Unable to play the voice response.");
+
+          setErrorMessage(
+            "Unable to play the voice response."
+          );
         }
       };
 
@@ -323,7 +451,10 @@ export default function VoiceAssistant({
     [language, selectedVoice, voices]
   );
 
-  // Automatically speak new AI responses when enabled.
+  /* =======================================================
+     AUTOMATIC RESPONSE SPEAKING
+  ======================================================= */
+
   useEffect(() => {
     const cleanResponse = response?.trim();
 
@@ -333,9 +464,28 @@ export default function VoiceAssistant({
       cleanResponse !== lastSpokenResponseRef.current
     ) {
       lastSpokenResponseRef.current = cleanResponse;
+
       speak(cleanResponse);
     }
   }, [response, autoSpeak, speak]);
+
+  /* =======================================================
+     CLEANUP SPEECH SYNTHESIS
+  ======================================================= */
+
+  useEffect(() => {
+    return () => {
+      speechIdRef.current += 1;
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  /* =======================================================
+     CLEAR TRANSCRIPT
+  ======================================================= */
 
   const clearTranscript = () => {
     setTranscript("");
@@ -343,32 +493,52 @@ export default function VoiceAssistant({
     setErrorMessage("");
   };
 
-  const statusText = {
-    idle: "Voice Assistant",
+  /* =======================================================
+     STATUS TEXT
+  ======================================================= */
+
+  const statusText: Record<VoiceStatus, string> = {
+    idle: "AERIX Voice Interface",
     listening: "Listening...",
-    speaking: "ArchitAI is speaking...",
+    speaking: "AERIX is speaking...",
     unsupported: "Voice not supported",
     error: "Voice connection issue",
-  }[status];
+  };
 
-  const description = {
+  const description: Record<VoiceStatus, string> = {
     idle: "Talk naturally with your AI assistant.",
-    listening: "I'm listening. Speak clearly...",
-    speaking: "Your AI response is being spoken aloud.",
-    unsupported: "Your browser does not support voice recognition.",
-    error: errorMessage || "Please try again.",
-  }[status];
+
+    listening:
+      "I'm listening. Speak clearly...",
+
+    speaking:
+      "Your AI response is being spoken aloud.",
+
+    unsupported:
+      "Your browser does not support voice recognition.",
+
+    error:
+      errorMessage || "Please try again.",
+  };
+
+  /* =======================================================
+     RENDER
+  ======================================================= */
 
   return (
     <div
       className={`relative flex w-full flex-col items-center gap-6 ${className}`}
     >
       {/* Ambient background */}
+
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <motion.div
           animate={{
             scale: isActive ? [1, 1.35, 1] : 1,
-            opacity: isActive ? [0.12, 0.25, 0.12] : 0.1,
+
+            opacity: isActive
+              ? [0.12, 0.25, 0.12]
+              : 0.1,
           }}
           transition={{
             duration: 3,
@@ -379,12 +549,17 @@ export default function VoiceAssistant({
       </div>
 
       {/* Advanced voice orb */}
+
       <div className="relative flex h-44 w-44 items-center justify-center">
         {/* Outer rotating ring */}
+
         <motion.div
           animate={{
             rotate: isActive ? 360 : 0,
-            scale: isActive ? [1, 1.08, 1] : 1,
+
+            scale: isActive
+              ? [1, 1.08, 1]
+              : 1,
           }}
           transition={{
             rotate: {
@@ -392,6 +567,7 @@ export default function VoiceAssistant({
               repeat: Infinity,
               ease: "linear",
             },
+
             scale: {
               duration: 1.5,
               repeat: isActive ? Infinity : 0,
@@ -401,36 +577,45 @@ export default function VoiceAssistant({
         />
 
         {/* Pulse rings */}
+
         <AnimatePresence>
-          {isActive && (
-            <>
-              {[0, 1, 2].map((item) => (
-                <motion.div
-                  key={item}
-                  initial={{ opacity: 0, scale: 0.7 }}
-                  animate={{
-                    opacity: [0.45, 0],
-                    scale: [1, 1.75],
-                  }}
-                  exit={{ opacity: 0 }}
-                  transition={{
-                    duration: 2.2,
-                    repeat: Infinity,
-                    delay: item * 0.65,
-                    ease: "easeOut",
-                  }}
-                  className="absolute inset-5 rounded-full border border-cyan-400/60"
-                />
-              ))}
-            </>
-          )}
+          {isActive &&
+            [0, 1, 2].map((item) => (
+              <motion.div
+                key={item}
+                initial={{
+                  opacity: 0,
+                  scale: 0.7,
+                }}
+                animate={{
+                  opacity: [0.45, 0],
+                  scale: [1, 1.75],
+                }}
+                exit={{
+                  opacity: 0,
+                }}
+                transition={{
+                  duration: 2.2,
+                  repeat: Infinity,
+                  delay: item * 0.65,
+                  ease: "easeOut",
+                }}
+                className="absolute inset-5 rounded-full border border-cyan-400/60"
+              />
+            ))}
         </AnimatePresence>
 
         {/* Main orb */}
+
         <motion.div
           animate={{
-            scale: isActive ? [1, 1.09, 1] : [1, 1.025, 1],
-            rotate: isActive ? [0, 3, -3, 0] : 0,
+            scale: isActive
+              ? [1, 1.09, 1]
+              : [1, 1.025, 1],
+
+            rotate: isActive
+              ? [0, 3, -3, 0]
+              : 0,
           }}
           transition={{
             duration: isActive ? 1.3 : 4,
@@ -439,12 +624,13 @@ export default function VoiceAssistant({
           }}
           className="relative z-10 flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border border-cyan-200/40 bg-gradient-to-br from-cyan-300 via-blue-600 to-indigo-800 text-white shadow-[0_0_55px_rgba(34,211,238,0.35)]"
         >
-          {/* Orb highlights */}
           <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/30" />
 
           <motion.div
             animate={{
-              opacity: isActive ? [0.3, 0.8, 0.3] : 0.35,
+              opacity: isActive
+                ? [0.3, 0.8, 0.3]
+                : 0.35,
             }}
             transition={{
               duration: 1.5,
@@ -453,10 +639,14 @@ export default function VoiceAssistant({
             className="absolute inset-0 rounded-full bg-cyan-300/20 blur-xl"
           />
 
-          <AudioLines size={42} className="relative z-10" />
+          <AudioLines
+            size={42}
+            className="relative z-10"
+          />
         </motion.div>
 
         {/* Orb particles */}
+
         {[0, 1, 2, 3].map((item) => (
           <motion.div
             key={item}
@@ -475,8 +665,13 @@ export default function VoiceAssistant({
           >
             <motion.span
               animate={{
-                opacity: isActive ? [0.4, 1, 0.4] : 0.45,
-                scale: isActive ? [1, 1.5, 1] : 1,
+                opacity: isActive
+                  ? [0.4, 1, 0.4]
+                  : 0.45,
+
+                scale: isActive
+                  ? [1, 1.5, 1]
+                  : 1,
               }}
               transition={{
                 duration: 1.2,
@@ -490,36 +685,48 @@ export default function VoiceAssistant({
       </div>
 
       {/* Assistant status */}
+
       <div className="text-center">
         <motion.h3
-          key={statusText}
-          initial={{ opacity: 0, y: 5 }}
-          animate={{ opacity: 1, y: 0 }}
+          key={statusText[status]}
+          initial={{
+            opacity: 0,
+            y: 5,
+          }}
+          animate={{
+            opacity: 1,
+            y: 0,
+          }}
           className="text-xl font-bold tracking-tight text-white"
         >
-          {statusText}
+          {statusText[status]}
         </motion.h3>
 
         <p className="mt-2 max-w-xs text-sm leading-6 text-slate-400">
-          {description}
+          {description[status]}
         </p>
 
+        {/* Listening waveform */}
+
         {isListening && (
-          <div className="mt-3 flex items-center justify-center gap-1">
-            {Array.from({ length: 15 }).map((_, index) => (
+          <div
+            className="mt-3 flex items-center justify-center gap-1"
+            aria-label="Microphone is listening"
+          >
+            {WAVEFORM_BARS.map((bar) => (
               <motion.span
-                key={index}
+                key={bar.id}
                 animate={{
                   height: [
                     4,
-                    8 + Math.random() * 17,
+                    bar.height,
                     4,
                   ],
                 }}
                 transition={{
-                  duration: 0.45 + Math.random() * 0.5,
+                  duration: bar.duration,
                   repeat: Infinity,
-                  delay: index * 0.04,
+                  delay: bar.delay,
                 }}
                 className="w-1 rounded-full bg-cyan-400"
               />
@@ -529,27 +736,48 @@ export default function VoiceAssistant({
       </div>
 
       {/* Controls */}
+
       <div className="flex items-center justify-center gap-5">
         <motion.button
           type="button"
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.94 }}
-          onClick={isListening ? stopListening : startListening}
+          whileHover={{
+            scale: 1.08,
+          }}
+          whileTap={{
+            scale: 0.94,
+          }}
+          onClick={
+            isListening
+              ? stopListening
+              : startListening
+          }
           disabled={status === "unsupported"}
-          aria-label={isListening ? "Stop listening" : "Start listening"}
+          aria-label={
+            isListening
+              ? "Stop listening"
+              : "Start listening"
+          }
           className={`flex h-14 w-14 items-center justify-center rounded-full border transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-40 ${
             isListening
               ? "border-red-400/50 bg-red-500 text-white shadow-[0_0_25px_rgba(239,68,68,0.4)]"
               : "border-cyan-400/30 bg-cyan-400/10 text-cyan-300 hover:border-cyan-300 hover:bg-cyan-400/20"
           }`}
         >
-          {isListening ? <MicOff size={23} /> : <Mic size={23} />}
+          {isListening ? (
+            <MicOff size={23} />
+          ) : (
+            <Mic size={23} />
+          )}
         </motion.button>
 
         <motion.button
           type="button"
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.94 }}
+          whileHover={{
+            scale: 1.08,
+          }}
+          whileTap={{
+            scale: 0.94,
+          }}
           onClick={() => {
             if (isSpeaking) {
               stopSpeaking();
@@ -558,25 +786,40 @@ export default function VoiceAssistant({
             }
           }}
           disabled={!response && !isSpeaking}
-          aria-label={isSpeaking ? "Stop speaking" : "Speak response"}
+          aria-label={
+            isSpeaking
+              ? "Stop speaking"
+              : "Speak response"
+          }
           className="flex h-14 w-14 items-center justify-center rounded-full border border-blue-400/30 bg-blue-400/10 text-blue-300 transition-all duration-300 hover:border-blue-300 hover:bg-blue-400/20 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {isSpeaking ? <VolumeX size={23} /> : <Volume2 size={23} />}
+          {isSpeaking ? (
+            <VolumeX size={23} />
+          ) : (
+            <Volume2 size={23} />
+          )}
         </motion.button>
       </div>
 
       {/* Voice selection */}
+
       {voices.length > 0 && (
         <div className="relative w-full max-w-xs">
           <button
             type="button"
-            onClick={() => setShowVoiceOptions((value) => !value)}
+            onClick={() =>
+              setShowVoiceOptions((value) => !value)
+            }
+            aria-expanded={showVoiceOptions}
             className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-left text-xs text-slate-300 transition hover:border-cyan-400/30 hover:bg-white/[0.07]"
           >
             <span className="flex items-center justify-between gap-3">
               <span className="truncate">
-                Voice: {selectedVoice || "Default system voice"}
+                Voice:{" "}
+                {selectedVoice ||
+                  "Default system voice"}
               </span>
+
               <span className="text-cyan-400">
                 {showVoiceOptions ? "−" : "+"}
               </span>
@@ -586,9 +829,18 @@ export default function VoiceAssistant({
           <AnimatePresence>
             {showVoiceOptions && (
               <motion.div
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
+                initial={{
+                  opacity: 0,
+                  y: -8,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                exit={{
+                  opacity: 0,
+                  y: -8,
+                }}
                 className="absolute bottom-full z-30 mb-2 max-h-48 w-full overflow-y-auto rounded-xl border border-white/10 bg-slate-950 p-2 shadow-2xl"
               >
                 {voices.map((voice) => (
@@ -605,7 +857,10 @@ export default function VoiceAssistant({
                         : "text-slate-300"
                     }`}
                   >
-                    <span className="block truncate">{voice.name}</span>
+                    <span className="block truncate">
+                      {voice.name}
+                    </span>
+
                     <span className="mt-1 block text-[10px] text-slate-500">
                       {voice.lang}
                     </span>
@@ -618,12 +873,22 @@ export default function VoiceAssistant({
       )}
 
       {/* Transcript panel */}
+
       <AnimatePresence>
         {(transcript || interimTranscript) && (
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 12 }}
+            initial={{
+              opacity: 0,
+              y: 12,
+            }}
+            animate={{
+              opacity: 1,
+              y: 0,
+            }}
+            exit={{
+              opacity: 0,
+              y: 12,
+            }}
             className="w-full rounded-2xl border border-cyan-400/15 bg-white/[0.04] p-4 backdrop-blur-xl"
           >
             <div className="mb-3 flex items-center justify-between">
@@ -643,6 +908,7 @@ export default function VoiceAssistant({
 
             <p className="text-sm leading-6 text-slate-200">
               {transcript}
+
               {interimTranscript && (
                 <span className="text-slate-500">
                   {" "}
@@ -655,15 +921,26 @@ export default function VoiceAssistant({
       </AnimatePresence>
 
       {/* Error message */}
+
       <AnimatePresence>
         {errorMessage && (
           <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 6 }}
+            initial={{
+              opacity: 0,
+              y: 6,
+            }}
+            animate={{
+              opacity: 1,
+              y: 0,
+            }}
+            exit={{
+              opacity: 0,
+              y: 6,
+            }}
             className="w-full rounded-xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-center text-xs text-red-300"
           >
             {errorMessage}
+
             <button
               type="button"
               onClick={() => {
@@ -679,6 +956,7 @@ export default function VoiceAssistant({
       </AnimatePresence>
 
       {/* Browser support note */}
+
       {status === "unsupported" && (
         <p className="text-center text-xs text-slate-500">
           Try Chrome or Edge and allow microphone access.
@@ -686,9 +964,11 @@ export default function VoiceAssistant({
       )}
 
       {/* Footer */}
+
       <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-slate-600">
         <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
-        ArchitVerse Voice Interface
+
+        AERIX · INTELLIGENCE BY ARCHITVERSE
       </div>
     </div>
   );

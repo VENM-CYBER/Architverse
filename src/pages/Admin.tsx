@@ -9,6 +9,7 @@ import SkillsManager from "../components/admin/SkillsManager";
 import CertificatesManager from "../components/admin/CertificatesManager";
 import InternshipsManager from "../components/admin/InternshipsManager";
 import ProjectsManager from "../components/admin/ProjectsManager";
+import ResumeManager from "../components/admin/ResumeManager";
 
 import {
   LayoutDashboard,
@@ -16,6 +17,7 @@ import {
   Code2,
   BriefcaseBusiness,
   FolderKanban,
+  FileText,
   LogOut,
   Loader2,
   User,
@@ -35,7 +37,8 @@ type PageName =
   | "Skills"
   | "Certificates"
   | "Internships"
-  | "Projects";
+  | "Projects"
+  | "Resume";
 
 const menuItems: {
   name: PageName;
@@ -66,6 +69,11 @@ const menuItems: {
     name: "Projects",
     icon: FolderKanban,
     description: "Featured work and builds",
+  },
+  {
+    name: "Resume",
+    icon: FileText,
+    description: "Professional resume management",
   },
 ];
 
@@ -211,6 +219,9 @@ export default function Admin() {
       case "Projects":
         return <ProjectsManager />;
 
+      case "Resume":
+        return <ResumeManager />;
+
       default:
         return (
           <div className="admin-home">
@@ -234,7 +245,7 @@ export default function Admin() {
                 <p>
                   Everything you need to maintain your professional
                   portfolio. Manage your technical skills, credentials,
-                  internships and projects from one secure workspace.
+                  internships, projects and resume from one secure workspace.
                 </p>
 
                 <div className="admin-security-badge">
@@ -247,7 +258,9 @@ export default function Admin() {
                     <span className="admin-live-dot" />
                     All systems operational
                   </span>
+
                   <span className="admin-meta-divider" />
+
                   <span>ARCHITVERSE ADMIN</span>
                 </div>
               </div>
@@ -289,7 +302,7 @@ export default function Admin() {
               </div>
 
               <div className="admin-section-count">
-                <span>04</span>
+                <span>05</span>
                 <small>MANAGEMENT MODULES</small>
               </div>
             </section>
