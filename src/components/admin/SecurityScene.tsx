@@ -4,13 +4,16 @@ import {
   ContactShadows,
   Float,
   Sparkles,
-  Environment,
 } from "@react-three/drei";
 
 import * as THREE from "three";
 
+// ============================================
+// SHIELD GEOMETRY
+// ============================================
+
 function ShieldGeometry() {
-  const geometry = useMemo(() => {
+  return useMemo(() => {
     const shape = new THREE.Shape();
 
     shape.moveTo(0, 1.55);
@@ -31,9 +34,11 @@ function ShieldGeometry() {
       curveSegments: 20,
     });
   }, []);
-
-  return geometry;
 }
+
+// ============================================
+// SHIELD KEYHOLE
+// ============================================
 
 function Keyhole() {
   return (
@@ -45,7 +50,7 @@ function Keyhole() {
           metalness={0.65}
           roughness={0.2}
           emissive="#00bfff"
-          emissiveIntensity={0.25}
+          emissiveIntensity={0.35}
         />
       </mesh>
 
@@ -56,23 +61,26 @@ function Keyhole() {
           metalness={0.65}
           roughness={0.2}
           emissive="#00bfff"
-          emissiveIntensity={0.25}
+          emissiveIntensity={0.35}
         />
       </mesh>
     </group>
   );
 }
 
+// ============================================
+// ANIMATED 3D SHIELD
+// ============================================
+
 function Shield() {
   const group = useRef<THREE.Group>(null);
-
   const geometry = ShieldGeometry();
 
   useFrame((state) => {
     if (!group.current) return;
 
-    const targetX = (state.pointer.y * 0.2);
-    const targetY = (state.pointer.x * 0.35);
+    const targetX = state.pointer.y * 0.2;
+    const targetY = state.pointer.x * 0.35;
 
     group.current.rotation.x = THREE.MathUtils.lerp(
       group.current.rotation.x,
@@ -89,7 +97,6 @@ function Shield() {
 
   return (
     <group ref={group}>
-
       {/* Outer metallic shield */}
       <mesh geometry={geometry} castShadow receiveShadow>
         <meshPhysicalMaterial
@@ -119,20 +126,22 @@ function Shield() {
         />
       </mesh>
 
-      {/* Glowing shield emblem */}
       <Keyhole />
 
-      {/* Front highlight */}
+      {/* Front illumination */}
       <pointLight
         position={[0, 0, 1.3]}
         intensity={3}
         color="#22d3ee"
         distance={4}
       />
-
     </group>
   );
 }
+
+// ============================================
+// ANIMATED ENERGY RINGS
+// ============================================
 
 function EnergyRings() {
   const ringOne = useRef<THREE.Mesh>(null);
@@ -162,21 +171,37 @@ function EnergyRings() {
     <group>
       <mesh ref={ringOne}>
         <torusGeometry args={[2.05, 0.009, 12, 120]} />
-        <meshBasicMaterial color="#22d3ee" transparent opacity={0.65} />
+        <meshBasicMaterial
+          color="#22d3ee"
+          transparent
+          opacity={0.65}
+        />
       </mesh>
 
       <mesh ref={ringTwo}>
         <torusGeometry args={[2.3, 0.007, 12, 120]} />
-        <meshBasicMaterial color="#3b82f6" transparent opacity={0.55} />
+        <meshBasicMaterial
+          color="#3b82f6"
+          transparent
+          opacity={0.55}
+        />
       </mesh>
 
       <mesh ref={ringThree}>
         <torusGeometry args={[1.85, 0.006, 12, 120]} />
-        <meshBasicMaterial color="#818cf8" transparent opacity={0.5} />
+        <meshBasicMaterial
+          color="#818cf8"
+          transparent
+          opacity={0.5}
+        />
       </mesh>
     </group>
   );
 }
+
+// ============================================
+// MAIN 3D SCENE
+// ============================================
 
 function Scene() {
   return (
@@ -210,8 +235,7 @@ function Scene() {
         color="#67e8f9"
       />
 
-      <Environment preset="city" />
-
+      {/* Floating shield */}
       <Float
         speed={1.5}
         rotationIntensity={0.15}
@@ -220,8 +244,10 @@ function Scene() {
         <Shield />
       </Float>
 
+      {/* Animated rings */}
       <EnergyRings />
 
+      {/* Floating particles */}
       <Sparkles
         count={90}
         scale={5}
@@ -231,6 +257,7 @@ function Scene() {
         color="#67e8f9"
       />
 
+      {/* Ground shadows */}
       <ContactShadows
         position={[0, -2.15, 0]}
         opacity={0.45}
@@ -242,11 +269,18 @@ function Scene() {
   );
 }
 
+// ============================================
+// EXPORTED COMPONENT
+// ============================================
+
 export default function SecurityScene() {
   return (
     <div className="security-three-scene">
       <Canvas
-        camera={{ position: [0, 0, 7], fov: 38 }}
+        camera={{
+          position: [0, 0, 7],
+          fov: 38,
+        }}
         dpr={[1, 1.7]}
         shadows
         gl={{
