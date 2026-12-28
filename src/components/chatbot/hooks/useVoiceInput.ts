@@ -35,6 +35,7 @@ interface SpeechRecognitionLike {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
+  maxAlternatives: number;
 
   onresult:
     | ((event: SpeechRecognitionEventLike) => void)
@@ -52,7 +53,7 @@ interface SpeechRecognitionLike {
   abort: () => void;
 }
 
-interface SpeechRecognitionWindow extends Window {
+interface SpeechRecognitionWindow {
   SpeechRecognition?: new () => SpeechRecognitionLike;
   webkitSpeechRecognition?: new () => SpeechRecognitionLike;
 }
@@ -78,7 +79,7 @@ interface UseVoiceInputReturn {
 
 const VOICE_ERROR_MESSAGES: Record<string, string> = {
   "not-allowed":
-    "Microphone permission was denied. Allow microphone access in your browser settings.",
+    "Microphone permission was denied. Allow microphone access in browser settings.",
 
   "service-not-allowed":
     "Voice recognition service is unavailable.",
@@ -93,7 +94,7 @@ const VOICE_ERROR_MESSAGES: Record<string, string> = {
     "Voice recognition network error. Check your internet connection.",
 
   aborted:
-    "Voice recognition was stopped.",
+    "Voice recognition was interrupted.",
 
   "language-not-supported":
     "Indian English recognition is not supported by this browser.",
@@ -106,24 +107,18 @@ const VOICE_ERROR_MESSAGES: Record<string, string> = {
 export const useVoiceInput = (
   onTranscript: (text: string) => void
 ): UseVoiceInputReturn => {
-  const [isListening, setIsListening] =
-    useState(false);
-
-  const [transcript, setTranscript] =
-    useState("");
-
-  const [error, setError] =
-    useState<string | null>(null);
+  const [isListening, setIsListening] = useState(false);
+  const [transcript, setTranscript] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   const recognitionRef =
     useRef<SpeechRecognitionLike | null>(null);
 
-  const onTranscriptRef =
-    useRef(onTranscript);
-
-  const mountedRef = useRef(true);
-
+  const onTranscriptRef = useRef(onTranscript);
+  const mountedRef = useRef(false);
   const submittedRef = useRef(false);
+  const manuallyStoppedRef = useRef(false);
+  const sessionRef = useRef(0);
 
   /* =======================================================
      KEEP CALLBACK UPDATED
@@ -139,15 +134,16 @@ export const useVoiceInput = (
 
   const recognitionWindow =
     typeof window !== "undefined"
-      ? (window as SpeechRecognitionWindow)
+      ? (window as unknown as SpeechRecognitionWindow)
       : null;
 
   const SpeechRecognitionConstructor =
     recognitionWindow?.SpeechRecognition ??
     recognitionWindow?.webkitSpeechRecognition;
 
-  const isSupported =
-    Boolean(SpeechRecognitionConstructor);
+  const isSupported = Boolean(
+    SpeechRecognitionConstructor
+  );
 
   /* =======================================================
      STOP LISTENING
@@ -155,6 +151,8 @@ export const useVoiceInput = (
 
   const stopListening = useCallback(() => {
     const recognition = recognitionRef.current;
+
+    manuallyStoppedRef.current = true;
 
     if (!recognition) {
       setIsListening(false);
@@ -176,47 +174,60 @@ export const useVoiceInput = (
   const startListening = useCallback(() => {
     if (!SpeechRecognitionConstructor) {
       setError(
-        "Voice recognition is not supported in this browser. Try Chrome or Edge."
+        "Voice recognition is not supported. Try Chrome or Edge."
       );
-
       return;
     }
 
-    if (recognitionRef.current) {
+    const previousRecognition = recognitionRef.current;
+
+    if (previousRecognition) {
       try {
-        recognitionRef.current.abort();
+        previousRecognition.abort();
       } catch {
-        // Recognition may already have stopped.
+        // Previous session may already have stopped.
       }
 
       recognitionRef.current = null;
     }
+
+    const currentSession = ++sessionRef.current;
 
     setTranscript("");
     setError(null);
     setIsListening(false);
 
     submittedRef.current = false;
+    manuallyStoppedRef.current = false;
 
     try {
       const recognition =
         new SpeechRecognitionConstructor();
 
       recognition.lang = "en-IN";
-
       recognition.continuous = false;
-
       recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
 
       recognition.onstart = () => {
-        if (!mountedRef.current) return;
+        if (
+          !mountedRef.current ||
+          sessionRef.current !== currentSession
+        ) {
+          return;
+        }
 
         setIsListening(true);
         setError(null);
       };
 
       recognition.onresult = (event) => {
-        if (!mountedRef.current) return;
+        if (
+          !mountedRef.current ||
+          sessionRef.current !== currentSession
+        ) {
+          return;
+        }
 
         let finalTranscript = "";
         let interimTranscript = "";
@@ -229,7 +240,7 @@ export const useVoiceInput = (
           const result = event.results[index];
 
           const recognizedText =
-            result[0].transcript;
+            result[0]?.transcript || "";
 
           if (result.isFinal) {
             finalTranscript += recognizedText;
@@ -238,15 +249,13 @@ export const useVoiceInput = (
           }
         }
 
-        const currentTranscript =
-          finalTranscript || interimTranscript;
+        const displayTranscript = (
+          finalTranscript || interimTranscript
+        ).trim();
 
-        setTranscript(currentTranscript.trim());
-
-        /*
-         * Submit only once when final recognition
-         * is available.
-         */
+        if (displayTranscript) {
+          setTranscript(displayTranscript);
+        }
 
         if (
           finalTranscript.trim() &&
@@ -261,13 +270,17 @@ export const useVoiceInput = (
       };
 
       recognition.onerror = (event) => {
-        if (!mountedRef.current) return;
+        if (
+          !mountedRef.current ||
+          sessionRef.current !== currentSession
+        ) {
+          return;
+        }
 
-        /*
-         * Ignore normal user-initiated aborts.
-         */
-
-        if (event.error === "aborted") {
+        if (
+          event.error === "aborted" &&
+          manuallyStoppedRef.current
+        ) {
           setIsListening(false);
           return;
         }
@@ -281,7 +294,12 @@ export const useVoiceInput = (
       };
 
       recognition.onend = () => {
-        if (!mountedRef.current) return;
+        if (
+          !mountedRef.current ||
+          sessionRef.current !== currentSession
+        ) {
+          return;
+        }
 
         setIsListening(false);
 
@@ -294,18 +312,16 @@ export const useVoiceInput = (
 
       recognition.start();
     } catch (err) {
-      console.error(
-        "AERIX voice input error:",
-        err
-      );
+      console.error("AERIX voice input error:", err);
 
-      recognitionRef.current = null;
+      if (sessionRef.current === currentSession) {
+        recognitionRef.current = null;
+        setIsListening(false);
 
-      setIsListening(false);
-
-      setError(
-        "Unable to start microphone recognition. Please check your microphone permissions."
-      );
+        setError(
+          "Unable to start microphone recognition. Check microphone permissions."
+        );
+      }
     }
   }, [SpeechRecognitionConstructor]);
 
@@ -321,7 +337,7 @@ export const useVoiceInput = (
   }, []);
 
   /* =======================================================
-     CLEANUP
+     COMPONENT CLEANUP
   ======================================================= */
 
   useEffect(() => {
@@ -330,9 +346,16 @@ export const useVoiceInput = (
     return () => {
       mountedRef.current = false;
 
+      sessionRef.current += 1;
+
       const recognition = recognitionRef.current;
 
       if (recognition) {
+        recognition.onresult = null;
+        recognition.onerror = null;
+        recognition.onend = null;
+        recognition.onstart = null;
+
         try {
           recognition.abort();
         } catch {
@@ -351,13 +374,10 @@ export const useVoiceInput = (
   return {
     isListening,
     isSupported,
-
     transcript,
     error,
-
     startListening,
     stopListening,
-
     clearTranscript,
   };
 };

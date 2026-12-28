@@ -1,6 +1,9 @@
-import type { ElementType } from "react";
+import type { ComponentType } from "react";
 
-import { motion } from "framer-motion";
+import {
+  motion,
+  useReducedMotion,
+} from "framer-motion";
 
 import {
   BrainCircuit,
@@ -14,7 +17,7 @@ interface QuickPrompt {
   title: string;
   description: string;
   prompt: string;
-  icon: ElementType;
+  icon: ComponentType<{ size?: number; strokeWidth?: number }>;
 }
 
 interface QuickPromptsProps {
@@ -55,6 +58,8 @@ const prompts: QuickPrompt[] = [
 export default function QuickPrompts({
   onSelect,
 }: QuickPromptsProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <section
       className="archit-ai-quick"
@@ -80,24 +85,39 @@ export default function QuickPrompts({
               className="archit-ai-quick-card"
               onClick={() => onSelect(item.prompt)}
               aria-label={`${item.title}: ${item.description}`}
-              initial={{
-                opacity: 0,
-                y: 12,
-              }}
+              initial={
+                shouldReduceMotion
+                  ? false
+                  : {
+                      opacity: 0,
+                      y: 10,
+                    }
+              }
               animate={{
                 opacity: 1,
                 y: 0,
               }}
               transition={{
-                duration: 0.35,
-                delay: index * 0.07,
+                duration: 0.3,
+                delay: shouldReduceMotion
+                  ? 0
+                  : index * 0.06,
+                ease: "easeOut",
               }}
-              whileHover={{
-                y: -3,
-              }}
-              whileTap={{
-                scale: 0.98,
-              }}
+              whileHover={
+                shouldReduceMotion
+                  ? undefined
+                  : {
+                      y: -3,
+                    }
+              }
+              whileTap={
+                shouldReduceMotion
+                  ? undefined
+                  : {
+                      scale: 0.98,
+                    }
+              }
             >
               {/* ICON */}
 
@@ -105,6 +125,7 @@ export default function QuickPrompts({
                 <Icon
                   size={19}
                   strokeWidth={1.8}
+                  aria-hidden="true"
                 />
               </div>
 

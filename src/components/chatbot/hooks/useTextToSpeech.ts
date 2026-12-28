@@ -19,56 +19,64 @@ interface UseTextToSpeechReturn {
 const cleanTextForSpeech = (text: string): string => {
   let clean = text;
 
-  // Replace code blocks instead of reading programming syntax
+  // Replace code blocks with a natural description.
   clean = clean.replace(
     /```[\s\S]*?```/g,
     "I've displayed the code on screen. "
   );
 
-  // Remove inline code formatting
+  // Remove inline code formatting.
   clean = clean.replace(/`([^`]+)`/g, "$1");
 
-  // Convert markdown links to their visible text
+  // Convert Markdown links to visible text.
   clean = clean.replace(
     /\[([^\]]+)\]\([^)]+\)/g,
     "$1"
   );
 
-  // Remove heading markers
+  // Remove images.
+  clean = clean.replace(
+    /!\[([^\]]*)\]\([^)]+\)/g,
+    "$1"
+  );
+
+  // Remove headings.
   clean = clean.replace(/^#{1,6}\s*/gm, "");
 
-  // Remove bold and italic markers
+  // Remove bold and italic formatting.
   clean = clean.replace(/\*\*\*(.*?)\*\*\*/g, "$1");
   clean = clean.replace(/\*\*(.*?)\*\*/g, "$1");
   clean = clean.replace(/\*(.*?)\*/g, "$1");
   clean = clean.replace(/__(.*?)__/g, "$1");
   clean = clean.replace(/_(.*?)_/g, "$1");
 
-  // Remove strikethrough
+  // Remove strikethrough.
   clean = clean.replace(/~~(.*?)~~/g, "$1");
 
-  // Remove blockquote markers
+  // Remove blockquote markers.
   clean = clean.replace(/^>\s*/gm, "");
 
-  // Remove horizontal rules
+  // Remove horizontal rules.
   clean = clean.replace(/^[-*_]{3,}\s*$/gm, "");
 
-  // Make bullet points sound natural
+  // Remove list formatting.
   clean = clean.replace(/^\s*[-*+]\s+/gm, "");
-
-  // Remove numbered-list formatting
   clean = clean.replace(/^\s*\d+\.\s+/gm, "");
 
-  // Remove HTML tags
+  // Remove HTML tags.
   clean = clean.replace(/<[^>]*>/g, "");
 
-  // Remove excessive special characters
+  // Remove remaining Markdown characters.
   clean = clean.replace(/[{}[\]#*_~`|]/g, "");
 
-  // Clean extra spaces and line breaks
+  // Normalize whitespace.
   clean = clean.replace(/[ \t]+/g, " ");
   clean = clean.replace(/\n{2,}/g, ". ");
   clean = clean.replace(/\n/g, " ");
+
+  // Clean repeated punctuation.
+  clean = clean.replace(/\.{2,}/g, ".");
+  clean = clean.replace(/\s+([,.!?])/g, "$1");
 
   return clean.trim();
 };
@@ -99,7 +107,9 @@ export const useTextToSpeech =
     const voicesRef =
       useRef<SpeechSynthesisVoice[]>([]);
 
-    /* Load available voices */
+    /* =====================================================
+       LOAD AVAILABLE VOICES
+    ===================================================== */
 
     const loadVoices = useCallback(() => {
       if (!isSupported) return;
@@ -109,7 +119,9 @@ export const useTextToSpeech =
 
     }, [isSupported]);
 
-    /* Select preferred Indian English voice */
+    /* =====================================================
+       SELECT PREFERRED VOICE
+    ===================================================== */
 
     const getPreferredVoice = useCallback(() => {
 
@@ -144,10 +156,13 @@ export const useTextToSpeech =
 
     }, [isSupported]);
 
-    /* Stop current speech */
+    /* =====================================================
+       STOP CURRENT SPEECH
+    ===================================================== */
 
     const stop = useCallback(() => {
 
+      // Invalidate previous speech callbacks.
       speechIdRef.current += 1;
 
       if (isSupported) {
@@ -162,7 +177,9 @@ export const useTextToSpeech =
 
     }, [isSupported]);
 
-    /* Speak clean natural language */
+    /* =====================================================
+       SPEAK TEXT
+    ===================================================== */
 
     const speak = useCallback(
       (text: string) => {
@@ -176,6 +193,7 @@ export const useTextToSpeech =
         const synthesis =
           window.speechSynthesis;
 
+        // Cancel any previous speech.
         synthesis.cancel();
 
         const currentSpeechId =
@@ -258,7 +276,9 @@ export const useTextToSpeech =
       ]
     );
 
-    /* Listen for available voice changes */
+    /* =====================================================
+       VOICE AVAILABILITY
+    ===================================================== */
 
     useEffect(() => {
 
@@ -287,7 +307,9 @@ export const useTextToSpeech =
 
     }, [isSupported, loadVoices]);
 
-    /* Cleanup */
+    /* =====================================================
+       COMPONENT CLEANUP
+    ===================================================== */
 
     useEffect(() => {
 
@@ -310,6 +332,10 @@ export const useTextToSpeech =
       };
 
     }, []);
+
+    /* =====================================================
+       RETURN
+    ===================================================== */
 
     return {
       isSpeaking,

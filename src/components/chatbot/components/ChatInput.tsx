@@ -38,50 +38,66 @@ export default function ChatInput({
   voiceError,
 }: ChatInputProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const submitLockRef = useRef(false);
 
-  /* =====================================================
-     COMPACT TEXTAREA AUTO RESIZE
-  ===================================================== */
+  const canSend = Boolean(value.trim()) && !disabled;
 
+  // Automatically resize textarea.
   useEffect(() => {
     const textarea = textareaRef.current;
 
     if (!textarea) return;
 
-    textarea.style.height = "22px";
+    textarea.style.height = "auto";
 
+    const maxHeight = 120;
     const newHeight = Math.min(
       textarea.scrollHeight,
-      100
+      maxHeight
     );
 
     textarea.style.height = `${newHeight}px`;
+
+    textarea.style.overflowY =
+      textarea.scrollHeight > maxHeight
+        ? "auto"
+        : "hidden";
   }, [value]);
 
-  /* =====================================================
-     SEND MESSAGE
-  ===================================================== */
+  // Reset submission lock when processing finishes.
+  useEffect(() => {
+    if (!disabled) {
+      submitLockRef.current = false;
+    }
+  }, [disabled]);
 
+  // Focus textarea when enabled.
+  useEffect(() => {
+    if (disabled) return;
+
+    const textarea = textareaRef.current;
+
+    if (textarea) {
+      textarea.focus();
+    }
+  }, [disabled]);
+
+  // Send message.
   const handleSubmit = (
     event: FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
 
-    if (!value.trim() || disabled) return;
+    if (!canSend || submitLockRef.current) {
+      return;
+    }
+
+    submitLockRef.current = true;
 
     onSend();
-
-    requestAnimationFrame(() => {
-      if (textareaRef.current) {
-        textareaRef.current.style.height = "22px";
-      }
-    });
   };
 
-  /* =====================================================
-     KEYBOARD SHORTCUTS
-  ===================================================== */
-
+  // Keyboard shortcuts.
   const handleKeyDown = (
     event: KeyboardEvent<HTMLTextAreaElement>
   ) => {
@@ -92,15 +108,19 @@ export default function ChatInput({
     ) {
       event.preventDefault();
 
-      if (value.trim() && !disabled) {
+      if (canSend && !submitLockRef.current) {
+        submitLockRef.current = true;
         onSend();
       }
     }
   };
 
-  /* =====================================================
-     RENDER
-  ===================================================== */
+  // Voice input toggle.
+  const handleVoiceToggle = () => {
+    if (disabled || !onVoiceToggle) return;
+
+    onVoiceToggle();
+  };
 
   return (
     <div className="archit-ai-input-area">
@@ -115,7 +135,9 @@ export default function ChatInput({
         >
           <VoiceVisualizer active />
 
-          <span>Listening... Speak now</span>
+          <span>
+            Listening... Speak now
+          </span>
         </div>
       )}
 
@@ -130,17 +152,18 @@ export default function ChatInput({
         </div>
       )}
 
-      {/* SLIM INPUT */}
+      {/* INPUT COMPOSER */}
 
       <form
-        className="archit-ai-input-box"
+        className={`archit-ai-input-box ${
+          isListening ? "listening" : ""
+        }`}
         onSubmit={handleSubmit}
       >
 
-        {/* MESSAGE FIELD */}
+        {/* TEXTAREA */}
 
         <div className="archit-ai-textarea-wrapper">
-
           <textarea
             ref={textareaRef}
             value={value}
@@ -148,17 +171,20 @@ export default function ChatInput({
               onChange(event.target.value)
             }
             onKeyDown={handleKeyDown}
-            placeholder="Message AERIX..."
+            placeholder={
+              isListening
+                ? "Listening to your voice..."
+                : "Message AERIX..."
+            }
             rows={1}
             aria-label="Message AERIX"
             autoComplete="off"
             spellCheck
             disabled={disabled}
           />
-
         </div>
 
-        {/* ACTION BUTTONS */}
+        {/* ACTION CONTROLS */}
 
         <div className="archit-ai-input-controls">
 
@@ -170,11 +196,11 @@ export default function ChatInput({
               className={`archit-ai-microphone ${
                 isListening ? "active" : ""
               }`}
-              onClick={onVoiceToggle}
+              onClick={handleVoiceToggle}
               title={
                 isListening
                   ? "Stop listening"
-                  : "Voice input"
+                  : "Start voice input"
               }
               aria-label={
                 isListening
@@ -185,19 +211,24 @@ export default function ChatInput({
               disabled={disabled}
             >
               {isListening ? (
-                <Square size={16} />
+                <Square
+                  size={15}
+                  fill="currentColor"
+                />
               ) : (
                 <Mic size={18} />
               )}
             </button>
           )}
 
-          {/* SEND */}
+          {/* SEND BUTTON */}
 
           <button
             type="submit"
-            className="archit-ai-send"
-            disabled={!value.trim() || disabled}
+            className={`archit-ai-send ${
+              canSend ? "ready" : ""
+            }`}
+            disabled={!canSend}
             aria-label="Send message"
             title="Send message"
           >
@@ -208,13 +239,15 @@ export default function ChatInput({
           </button>
 
         </div>
-
       </form>
 
-      {/* MINIMAL FOOTER */}
+      {/* FOOTER */}
 
       <div className="archit-ai-footer">
-        <span className="archit-ai-footer-dot" />
+        <span
+          className="archit-ai-footer-dot"
+          aria-hidden="true"
+        />
 
         <span>
           Enter to send · Shift + Enter for a new line

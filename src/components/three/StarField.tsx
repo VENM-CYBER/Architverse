@@ -1,140 +1,186 @@
-import { useEffect, useMemo, useRef } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
+
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, Stars } from "@react-three/drei";
+
 import * as THREE from "three";
 
-/* =========================================
-   GLOBAL MOUSE TRACKING
-========================================= */
+// =====================================================
+// CONFIGURATION
+// =====================================================
+
+const CONFIG = {
+  stars: 2200,
+  particles: 550,
+
+  // Stronger mouse interaction
+  mouseStrength: 0.85,
+
+  // Animation speed
+  movementSpeed: 1,
+};
+
+// =====================================================
+// MOUSE TRACKING
+// =====================================================
 
 function useMousePosition() {
   const mouse = useRef(new THREE.Vector2(0, 0));
 
   useEffect(() => {
-    const handleMouseMove = (event: MouseEvent) => {
-      mouse.current.x = (event.clientX / window.innerWidth) * 2 - 1;
-      mouse.current.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    let frame = 0;
+
+    const handleMove = (event: PointerEvent) => {
+      cancelAnimationFrame(frame);
+
+      frame = requestAnimationFrame(() => {
+        mouse.current.x =
+          (event.clientX / window.innerWidth) * 2 - 1;
+
+        mouse.current.y =
+          -(event.clientY / window.innerHeight) * 2 + 1;
+      });
     };
 
-    window.addEventListener("mousemove", handleMouseMove, {
+    const handleLeave = () => {
+      cancelAnimationFrame(frame);
+
+      frame = requestAnimationFrame(() => {
+        mouse.current.set(0, 0);
+      });
+    };
+
+    window.addEventListener("pointermove", handleMove, {
       passive: true,
     });
 
+    document.documentElement.addEventListener(
+      "pointerleave",
+      handleLeave
+    );
+
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("pointermove", handleMove);
+
+      document.documentElement.removeEventListener(
+        "pointerleave",
+        handleLeave
+      );
+
+      cancelAnimationFrame(frame);
     };
   }, []);
 
   return mouse;
 }
 
-/* =========================================
-   GALAXY PARTICLES
-========================================= */
+// =====================================================
+// BACKGROUND STAR FIELD
+// =====================================================
 
-function GalaxyParticles({
+function StarLayer({
   mouse,
+  animate,
 }: {
-  mouse: React.RefObject<THREE.Vector2>;
+  mouse: RefObject<THREE.Vector2>;
+  animate: boolean;
 }) {
-  const groupRef = useRef<THREE.Points>(null!);
+  const ref = useRef<THREE.Points>(null!);
 
-  const particles = useMemo(() => {
-    const count = 2500;
+  const geometry = useMemo(() => {
+    const count = CONFIG.stars;
 
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
+    const sizes = new Float32Array(count);
 
-    const colorA = new THREE.Color("#647dff");
-    const colorB = new THREE.Color("#b38cff");
+    const palette = [
+      new THREE.Color("#dceaff"),
+      new THREE.Color("#8cbaff"),
+      new THREE.Color("#a7a6ff"),
+      new THREE.Color("#ffffff"),
+    ];
 
     for (let i = 0; i < count; i++) {
-      const radius = 2 + Math.random() * 12;
-      const angle = Math.random() * Math.PI * 2;
-
       positions[i * 3] =
-        Math.cos(angle) * radius +
-        (Math.random() - 0.5) * 2;
+        (Math.random() - 0.5) * 38;
 
       positions[i * 3 + 1] =
-        (Math.random() - 0.5) * 9;
+        (Math.random() - 0.5) * 24;
 
       positions[i * 3 + 2] =
-        Math.sin(angle) * radius;
+        (Math.random() - 0.5) * 24;
 
-      const mixed = colorA
-        .clone()
-        .lerp(colorB, Math.random());
+      const color =
+        palette[Math.floor(Math.random() * palette.length)];
 
-      colors[i * 3] = mixed.r;
-      colors[i * 3 + 1] = mixed.g;
-      colors[i * 3 + 2] = mixed.b;
+      colors[i * 3] = color.r;
+      colors[i * 3 + 1] = color.g;
+      colors[i * 3 + 2] = color.b;
+
+      sizes[i] = 0.5 + Math.random() * 1.5;
     }
 
-    return { positions, colors };
+    return { positions, colors, sizes };
   }, []);
 
   useFrame((state, delta) => {
-    if (!groupRef.current) return;
+    if (!animate || !ref.current) return;
 
-    const mouseX = mouse.current.x;
-    const mouseY = mouse.current.y;
+    const points = ref.current;
+    const time = state.clock.elapsedTime;
 
-    const targetRotationY =
-      mouseX * 0.38 + state.clock.elapsedTime * 0.012;
+    // Natural background rotation
+    points.rotation.y += delta * 0.003;
+    points.rotation.x += delta * 0.0015;
 
-    const targetRotationX = -mouseY * 0.3;
+    // Stronger mouse parallax
+    const targetX =
+      mouse.current.x * CONFIG.mouseStrength * 1.1;
 
-    // Mouse-responsive rotation
-    groupRef.current.rotation.y = THREE.MathUtils.damp(
-      groupRef.current.rotation.y,
-      targetRotationY,
-      3,
+    const targetY =
+      mouse.current.y * CONFIG.mouseStrength * 0.8 +
+      Math.sin(time * 0.2) * 0.08;
+
+    points.position.x = THREE.MathUtils.damp(
+      points.position.x,
+      targetX,
+      2.8,
       delta
     );
 
-    groupRef.current.rotation.x = THREE.MathUtils.damp(
-      groupRef.current.rotation.x,
-      targetRotationX,
-      3,
-      delta
-    );
-
-    // Mouse-responsive parallax
-    groupRef.current.position.x = THREE.MathUtils.damp(
-      groupRef.current.position.x,
-      mouseX * 0.85,
-      3,
-      delta
-    );
-
-    groupRef.current.position.y = THREE.MathUtils.damp(
-      groupRef.current.position.y,
-      mouseY * 0.55,
-      3,
+    points.position.y = THREE.MathUtils.damp(
+      points.position.y,
+      targetY,
+      2.8,
       delta
     );
   });
 
   return (
-    <points ref={groupRef}>
+    <points ref={ref}>
       <bufferGeometry>
         <bufferAttribute
           attach="attributes-position"
-          args={[particles.positions, 3]}
+          args={[geometry.positions, 3]}
         />
 
         <bufferAttribute
           attach="attributes-color"
-          args={[particles.colors, 3]}
+          args={[geometry.colors, 3]}
         />
       </bufferGeometry>
 
       <pointsMaterial
-        size={0.028}
+        size={0.027}
         vertexColors
         transparent
-        opacity={0.48}
+        opacity={0.72}
         sizeAttenuation
         depthWrite={false}
         blending={THREE.AdditiveBlending}
@@ -143,339 +189,558 @@ function GalaxyParticles({
   );
 }
 
-/* =========================================
-   FLOATING PLANETS
-========================================= */
+// =====================================================
+// DRIFTING PARTICLES
+// =====================================================
 
-function FloatingPlanet({
-  position,
-  size,
-  color,
+function DriftingParticles({
   mouse,
+  animate,
 }: {
-  position: [number, number, number];
-  size: number;
-  color: string;
-  mouse: React.RefObject<THREE.Vector2>;
+  mouse: RefObject<THREE.Vector2>;
+  animate: boolean;
 }) {
-  const planetRef = useRef<THREE.Mesh>(null!);
+  const ref = useRef<THREE.Points>(null!);
 
-  useFrame((state, delta) => {
-    if (!planetRef.current) return;
+  const particleData = useMemo(() => {
+    const count = CONFIG.particles;
 
-    const time = state.clock.elapsedTime;
+    const positions = new Float32Array(count * 3);
+    const velocities = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
 
-    planetRef.current.rotation.y += delta * 0.08;
+    const blue = new THREE.Color("#65c7ff");
+    const violet = new THREE.Color("#9d8cff");
 
-    // Independent floating animation
-    planetRef.current.position.y =
-      position[1] + Math.sin(time * 0.5 + position[0]) * 0.08;
+    const mixed = new THREE.Color();
 
-    // Subtle mouse parallax
-    planetRef.current.position.x = THREE.MathUtils.damp(
-      planetRef.current.position.x,
-      position[0] + mouse.current.x * 0.18,
-      2,
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] =
+        (Math.random() - 0.5) * 27;
+
+      positions[i * 3 + 1] =
+        (Math.random() - 0.5) * 17;
+
+      positions[i * 3 + 2] =
+        (Math.random() - 0.5) * 10;
+
+      velocities[i * 3] =
+        (Math.random() - 0.5) * 0.35;
+
+      velocities[i * 3 + 1] =
+        (Math.random() - 0.5) * 0.3;
+
+      velocities[i * 3 + 2] =
+        (Math.random() - 0.5) * 0.1;
+
+      mixed.copy(blue).lerp(violet, Math.random());
+
+      colors[i * 3] = mixed.r;
+      colors[i * 3 + 1] = mixed.g;
+      colors[i * 3 + 2] = mixed.b;
+    }
+
+    return { positions, velocities, colors };
+  }, []);
+
+  useFrame((_, delta) => {
+    if (!animate || !ref.current) return;
+
+    const points = ref.current;
+
+    const positionAttribute =
+      points.geometry.attributes.position as THREE.BufferAttribute;
+
+    const positions =
+      positionAttribute.array as Float32Array;
+
+    const velocities = particleData.velocities;
+
+    const speed = CONFIG.movementSpeed;
+
+    // Particle movement
+    for (let i = 0; i < CONFIG.particles; i++) {
+      const index = i * 3;
+
+      positions[index] +=
+        velocities[index] * delta * speed;
+
+      positions[index + 1] +=
+        velocities[index + 1] * delta * speed;
+
+      if (positions[index] > 14) positions[index] = -14;
+      if (positions[index] < -14) positions[index] = 14;
+
+      if (positions[index + 1] > 9) positions[index + 1] = -9;
+      if (positions[index + 1] < -9) positions[index + 1] = 9;
+    }
+
+    positionAttribute.needsUpdate = true;
+
+    // Foreground parallax
+    points.position.x = THREE.MathUtils.damp(
+      points.position.x,
+      -mouse.current.x * CONFIG.mouseStrength * 0.9,
+      3.2,
+      delta
+    );
+
+    points.position.y = THREE.MathUtils.damp(
+      points.position.y,
+      -mouse.current.y * CONFIG.mouseStrength * 0.6,
+      3.2,
       delta
     );
   });
 
   return (
-    <Float
-      speed={0.5}
-      rotationIntensity={0.12}
-      floatIntensity={0.25}
-    >
-      <mesh
-        ref={planetRef}
-        position={position}
-      >
-        <sphereGeometry args={[size, 32, 32]} />
-
-        <meshStandardMaterial
-          color={color}
-          roughness={0.85}
-          metalness={0.15}
-          emissive={color}
-          emissiveIntensity={0.08}
+    <points ref={ref}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          args={[particleData.positions, 3]}
         />
-      </mesh>
-    </Float>
-  );
-}
 
-/* =========================================
-   ORBIT RINGS
-========================================= */
+        <bufferAttribute
+          attach="attributes-color"
+          args={[particleData.colors, 3]}
+        />
+      </bufferGeometry>
 
-function OrbitRing({
-  radius,
-  rotation,
-  mouse,
-}: {
-  radius: number;
-  rotation: [number, number, number];
-  mouse: React.RefObject<THREE.Vector2>;
-}) {
-  const ringRef = useRef<THREE.Mesh>(null!);
-
-  useFrame((state, delta) => {
-    if (!ringRef.current) return;
-
-    const time = state.clock.elapsedTime;
-
-    ringRef.current.rotation.z += delta * 0.006;
-
-    ringRef.current.rotation.x = THREE.MathUtils.damp(
-      ringRef.current.rotation.x,
-      rotation[0] + mouse.current.y * 0.12,
-      2,
-      delta
-    );
-
-    ringRef.current.rotation.y = THREE.MathUtils.damp(
-      ringRef.current.rotation.y,
-      rotation[1] + mouse.current.x * 0.16,
-      2,
-      delta
-    );
-  });
-
-  return (
-    <mesh
-      ref={ringRef}
-      rotation={rotation}
-    >
-      <torusGeometry
-        args={[radius, 0.006, 8, 160]}
-      />
-
-      <meshBasicMaterial
-        color="#788cff"
+      <pointsMaterial
+        size={0.045}
+        vertexColors
         transparent
-        opacity={0.16}
+        opacity={0.75}
+        sizeAttenuation
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
       />
-    </mesh>
+    </points>
   );
 }
 
-/* =========================================
-   CENTRAL GALAXY
-========================================= */
+// =====================================================
+// VISIBLE MOVING LIGHT
+// =====================================================
 
-function CentralGalaxy({
+function FloatingLight({
+  index,
   mouse,
+  animate,
 }: {
-  mouse: React.RefObject<THREE.Vector2>;
+  index: number;
+  mouse: RefObject<THREE.Vector2>;
+  animate: boolean;
 }) {
-  const galaxyRef = useRef<THREE.Group>(null!);
-  const coreRef = useRef<THREE.Mesh>(null!);
-  const innerRef = useRef<THREE.Mesh>(null!);
+  const ref = useRef<THREE.Group>(null!);
+
+  const settings = useMemo(
+    () => ({
+      radius: 3.5 + index * 1.8,
+      speed: 0.18 + index * 0.055,
+      offset: index * 2.1,
+      yScale: 0.35 + index * 0.08,
+    }),
+    [index]
+  );
 
   useFrame((state, delta) => {
-    const time = state.clock.elapsedTime;
+    const group = ref.current;
 
-    if (coreRef.current) {
-      coreRef.current.rotation.y += delta * 0.035;
-      coreRef.current.rotation.x += delta * 0.012;
-    }
+    if (!animate || !group) return;
 
-    if (innerRef.current) {
-      innerRef.current.rotation.y -= delta * 0.06;
-      innerRef.current.rotation.z += delta * 0.025;
-    }
+    const time =
+      state.clock.elapsedTime * settings.speed +
+      settings.offset;
 
-    if (galaxyRef.current) {
-      // Stronger central galaxy mouse interaction
-      galaxyRef.current.rotation.y = THREE.MathUtils.damp(
-        galaxyRef.current.rotation.y,
-        mouse.current.x * 0.32 + Math.sin(time * 0.15) * 0.025,
-        2.5,
-        delta
-      );
+    const baseX = Math.cos(time) * settings.radius;
 
-      galaxyRef.current.rotation.x = THREE.MathUtils.damp(
-        galaxyRef.current.rotation.x,
-        -mouse.current.y * 0.22,
-        2.5,
-        delta
-      );
+    const baseY =
+      Math.sin(time * 0.8) *
+      settings.radius *
+      settings.yScale;
 
-      galaxyRef.current.position.x = THREE.MathUtils.damp(
-        galaxyRef.current.position.x,
-        mouse.current.x * 0.22,
-        2.5,
-        delta
-      );
+    const baseZ = Math.sin(time * 1.3) * 1.5;
 
-      galaxyRef.current.position.y = THREE.MathUtils.damp(
-        galaxyRef.current.position.y,
-        mouse.current.y * 0.18,
-        2.5,
-        delta
-      );
-    }
+    // Floating lights respond to mouse independently
+    const targetX =
+      baseX + mouse.current.x * 0.65;
+
+    const targetY =
+      baseY + mouse.current.y * 0.45;
+
+    group.position.x = THREE.MathUtils.damp(
+      group.position.x,
+      targetX,
+      2.2,
+      delta
+    );
+
+    group.position.y = THREE.MathUtils.damp(
+      group.position.y,
+      targetY,
+      2.2,
+      delta
+    );
+
+    group.position.z = THREE.MathUtils.damp(
+      group.position.z,
+      baseZ,
+      2.2,
+      delta
+    );
+
+    const pulse =
+      1 + Math.sin(state.clock.elapsedTime * 2 + index) * 0.15;
+
+    group.scale.setScalar(pulse);
   });
 
+  const color =
+    index % 2 === 0 ? "#70cfff" : "#a38bff";
+
   return (
-    <group
-      ref={galaxyRef}
-      position={[0, 0, -3]}
-    >
-      {/* Outer geometry */}
-      <mesh ref={coreRef}>
-        <icosahedronGeometry args={[1.35, 1]} />
+    <group ref={ref}>
+      <mesh>
+        <sphereGeometry args={[0.055, 16, 16]} />
 
         <meshBasicMaterial
-          color="#718cff"
-          wireframe
-          transparent
-          opacity={0.13}
+          color={color}
+          toneMapped={false}
         />
       </mesh>
 
-      {/* Inner geometry */}
-      <mesh ref={innerRef}>
-        <octahedronGeometry args={[0.85, 0]} />
+      <mesh>
+        <sphereGeometry args={[0.14, 16, 16]} />
 
         <meshBasicMaterial
-          color="#a98cff"
-          wireframe
+          color={color}
           transparent
-          opacity={0.09}
+          opacity={0.18}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
         />
       </mesh>
-
-      {/* Orbital rings */}
-      <OrbitRing
-        radius={2.1}
-        rotation={[0.8, 0.3, 0.4]}
-        mouse={mouse}
-      />
-
-      <OrbitRing
-        radius={2.7}
-        rotation={[1.2, 0.8, 0.2]}
-        mouse={mouse}
-      />
-
-      <OrbitRing
-        radius={3.3}
-        rotation={[0.4, 1.1, 0.7]}
-        mouse={mouse}
-      />
     </group>
   );
 }
 
-/* =========================================
-   GALAXY SCENE
-========================================= */
+// =====================================================
+// SHOOTING STAR
+// =====================================================
 
-function GalaxyScene({
-  mouse,
+function ShootingStar({
+  delay,
+  animate,
 }: {
-  mouse: React.RefObject<THREE.Vector2>;
+  delay: number;
+  animate: boolean;
 }) {
+  const ref = useRef<THREE.Group>(null!);
+
+  const duration = 7;
+
+  useFrame((state) => {
+    const group = ref.current;
+
+    if (!animate || !group) return;
+
+    const time =
+      (state.clock.elapsedTime + delay) % duration;
+
+    const progress = time / duration;
+
+    const active =
+      progress > 0.45 && progress < 0.85;
+
+    group.visible = active;
+
+    if (!active) return;
+
+    const movement = (progress - 0.45) / 0.4;
+
+    const fade = Math.sin(movement * Math.PI);
+
+    group.position.set(
+      12 - movement * 25,
+      6 - movement * 12,
+      1
+    );
+
+    group.rotation.z = -0.45;
+    group.scale.setScalar(0.6 + fade * 0.6);
+  });
+
+  return (
+    <group ref={ref} visible={false}>
+      <mesh>
+        <sphereGeometry args={[0.05, 12, 12]} />
+
+        <meshBasicMaterial
+          color="#ffffff"
+          toneMapped={false}
+        />
+      </mesh>
+
+      <mesh position={[-0.7, 0, 0]}>
+        <boxGeometry args={[1.4, 0.015, 0.01]} />
+
+        <meshBasicMaterial
+          color="#8dcfff"
+          transparent
+          opacity={0.8}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+// =====================================================
+// SOFT ATMOSPHERIC LIGHTING — NO VISIBLE GEOMETRY
+// =====================================================
+
+function Atmosphere({
+  animate,
+}: {
+  animate: boolean;
+}) {
+  const blueRef = useRef<THREE.Group>(null!);
+  const violetRef = useRef<THREE.Group>(null!);
+
+  useFrame((state, delta) => {
+    if (!animate) return;
+
+    const time = state.clock.elapsedTime;
+
+    if (blueRef.current) {
+      blueRef.current.position.x = THREE.MathUtils.damp(
+        blueRef.current.position.x,
+        -4 + Math.sin(time * 0.18) * 0.5,
+        1.5,
+        delta
+      );
+
+      blueRef.current.position.y = Math.cos(time * 0.15) * 0.3;
+    }
+
+    if (violetRef.current) {
+      violetRef.current.position.x = THREE.MathUtils.damp(
+        violetRef.current.position.x,
+        5 + Math.cos(time * 0.13) * 0.6,
+        1.5,
+        delta
+      );
+
+      violetRef.current.position.y = Math.sin(time * 0.16) * 0.4;
+    }
+  });
+
   return (
     <>
-      {/* Cinematic lighting */}
+      <group ref={blueRef} position={[-4, 0, -5]}>
+        <mesh>
+          <circleGeometry args={[4, 64]} />
 
-      <ambientLight intensity={0.45} />
+          <meshBasicMaterial
+            color="#193c83"
+            transparent
+            opacity={0.035}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      </group>
 
-      <pointLight
-        position={[0, 0, 4]}
-        intensity={1.2}
-        color="#718cff"
-        distance={12}
-      />
+      <group ref={violetRef} position={[5, 1, -6]}>
+        <mesh>
+          <circleGeometry args={[4.5, 64]} />
 
-      <pointLight
-        position={[-5, 3, -3]}
-        intensity={0.6}
-        color="#a77aff"
-        distance={10}
-      />
+          <meshBasicMaterial
+            color="#50327e"
+            transparent
+            opacity={0.025}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      </group>
+    </>
+  );
+}
+// =====================================================
+// MAIN SCENE
+// =====================================================
 
-      {/* Background stars */}
+function SpaceScene({
+  mouse,
+  animate,
+}: {
+  mouse: RefObject<THREE.Vector2>;
+  animate: boolean;
+}) {
+  const sceneRef = useRef<THREE.Group>(null!);
 
-      <Stars
-        radius={90}
-        depth={45}
-        count={1800}
-        factor={2}
-        saturation={0.3}
-        fade
-        speed={0.25}
-      />
+  useFrame((_, delta) => {
+    if (!animate || !sceneRef.current) return;
 
-      {/* Interactive particles */}
+    const scene = sceneRef.current;
 
-      <GalaxyParticles mouse={mouse} />
+    // Stronger 3D rotation
+    const targetRotationY =
+      mouse.current.x * 0.14;
 
-      {/* Central interactive galaxy */}
+    const targetRotationX =
+      -mouse.current.y * 0.10;
 
-      <CentralGalaxy mouse={mouse} />
+    scene.rotation.y = THREE.MathUtils.damp(
+      scene.rotation.y,
+      targetRotationY,
+      2.5,
+      delta
+    );
 
-      {/* Floating planets */}
+    scene.rotation.x = THREE.MathUtils.damp(
+      scene.rotation.x,
+      targetRotationX,
+      2.5,
+      delta
+    );
 
-      <FloatingPlanet
-        position={[-5, 2.5, -5]}
-        size={0.22}
-        color="#647dff"
-        mouse={mouse}
-      />
+    // Entire environment follows the cursor
+    const targetX =
+      mouse.current.x * 0.5;
 
-      <FloatingPlanet
-        position={[5, -2, -6]}
-        size={0.32}
-        color="#8d72d6"
-        mouse={mouse}
-      />
+    const targetY =
+      mouse.current.y * 0.35;
 
-      <FloatingPlanet
-        position={[4, 3, -8]}
-        size={0.16}
-        color="#718cff"
-        mouse={mouse}
-      />
+    scene.position.x = THREE.MathUtils.damp(
+      scene.position.x,
+      targetX,
+      2.5,
+      delta
+    );
 
-      <FloatingPlanet
-        position={[-4, -3, -7]}
-        size={0.19}
-        color="#a58aff"
-        mouse={mouse}
-      />
+    scene.position.y = THREE.MathUtils.damp(
+      scene.position.y,
+      targetY,
+      2.5,
+      delta
+    );
+  });
+
+  return (
+    <>
+      <ambientLight intensity={0.5} />
+
+      <Atmosphere animate={animate} />
+
+      <group ref={sceneRef}>
+        <StarLayer
+          mouse={mouse}
+          animate={animate}
+        />
+
+        <DriftingParticles
+          mouse={mouse}
+          animate={animate}
+        />
+
+        <FloatingLight
+          index={0}
+          mouse={mouse}
+          animate={animate}
+        />
+
+        <FloatingLight
+          index={1}
+          mouse={mouse}
+          animate={animate}
+        />
+
+        <FloatingLight
+          index={2}
+          mouse={mouse}
+          animate={animate}
+        />
+
+        <ShootingStar
+          delay={0}
+          animate={animate}
+        />
+
+        <ShootingStar
+          delay={2.5}
+          animate={animate}
+        />
+
+        <ShootingStar
+          delay={5}
+          animate={animate}
+        />
+      </group>
     </>
   );
 }
 
-/* =========================================
-   MAIN STARFIELD COMPONENT
-========================================= */
+// =====================================================
+// MAIN COMPONENT
+// =====================================================
 
 export default function StarField() {
   const mouse = useMousePosition();
+
+  const [isVisible, setIsVisible] = useState(
+    () =>
+      typeof document !== "undefined" &&
+      !document.hidden
+  );
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      setIsVisible(!document.hidden);
+    };
+
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibility
+    );
+
+    return () => {
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibility
+      );
+    };
+  }, []);
 
   return (
     <div className="starfield">
       <Canvas
         camera={{
-          position: [0, 0, 10],
-          fov: 60,
+          position: [0, 0, 14],
+          fov: 55,
         }}
-        dpr={[1, 1.5]}
+        dpr={[1, 1.25]}
+        frameloop={isVisible ? "always" : "never"}
         gl={{
           alpha: true,
-          antialias: true,
-          powerPreference: "low-power",
+          antialias: false,
+          powerPreference: "high-performance",
+          depth: true,
+          stencil: false,
         }}
         style={{
           background: "transparent",
           pointerEvents: "none",
         }}
       >
-        <GalaxyScene mouse={mouse} />
+        <SpaceScene
+          mouse={mouse}
+          animate={isVisible}
+        />
       </Canvas>
     </div>
   );

@@ -24,9 +24,6 @@ import {
   Loader2,
   MessageCircle,
   Terminal,
-  ExternalLink,
-  Zap,
-  ShieldCheck,
 } from "lucide-react";
 
 import emailjs from "@emailjs/browser";
@@ -59,7 +56,6 @@ const initialForm: ContactForm = {
 
 /* =========================================
    CUSTOM SOCIAL ICONS
-   No lucide-react dependency
 ========================================= */
 
 function GithubIcon() {
@@ -382,7 +378,7 @@ export default function Contact() {
               </div>
 
               <a
-                href="mailto:architdeep@gmail.com"
+                href="mailto:architdeep.07@gmail.com"
                 className="contact-detail"
               >
                 <div className="contact-detail-icon">
@@ -391,7 +387,7 @@ export default function Contact() {
 
                 <div className="contact-detail-content">
                   <span>EMAIL ADDRESS</span>
-                  <strong>architdeep@gmail.com</strong>
+                  <strong>architdeep.07@gmail.com</strong>
                 </div>
 
                 <ArrowUpRight
@@ -709,16 +705,13 @@ export default function Contact() {
 
       </div>
 
-      {/* =====================================
-          ADVANCED COMPONENT CSS
-      ===================================== */}
+      {/* ADVANCED COMPONENT CSS */}
 
       <style>{`
 
         .contact-premium {
           --contact-blue: #38bdf8;
           --contact-purple: #a855f7;
-
           position: relative;
           isolation: isolate;
           width: 100%;
@@ -730,8 +723,6 @@ export default function Contact() {
         .contact-premium * {
           box-sizing: border-box;
         }
-
-        /* BACKGROUND */
 
         .contact-background {
           position: absolute;
@@ -767,23 +758,10 @@ export default function Contact() {
           position: absolute;
           inset: 0;
           background-image:
-            linear-gradient(
-              rgba(148, 163, 184, 0.035) 1px,
-              transparent 1px
-            ),
-            linear-gradient(
-              90deg,
-              rgba(148, 163, 184, 0.035) 1px,
-              transparent 1px
-            );
+            linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
           background-size: 75px 75px;
-          mask-image: linear-gradient(
-            to bottom,
-            transparent,
-            black 15%,
-            black 85%,
-            transparent
-          );
+          mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
         }
 
         .contact-container {
@@ -791,8 +769,6 @@ export default function Contact() {
           width: min(1160px, calc(100% - 64px));
           margin: 0 auto;
         }
-
-        /* SECTION LABEL */
 
         .contact-section-label {
           display: flex;
@@ -816,8 +792,6 @@ export default function Contact() {
           color: #64748b;
           font-size: 9px;
         }
-
-        /* HEADING */
 
         .contact-heading {
           display: grid;
@@ -848,12 +822,7 @@ export default function Contact() {
         }
 
         .contact-gradient-text {
-          background: linear-gradient(
-            110deg,
-            #38bdf8 5%,
-            #818cf8 50%,
-            #c084fc 95%
-          );
+          background: linear-gradient(110deg, #38bdf8 5%, #818cf8 50%, #c084fc 95%);
           -webkit-background-clip: text;
           background-clip: text;
           -webkit-text-fill-color: transparent;
@@ -907,8 +876,6 @@ export default function Contact() {
           }
         }
 
-        /* MAIN GRID */
-
         .contact-main-grid {
           display: grid;
           grid-template-columns: 0.85fr 1.15fr;
@@ -921,34 +888,24 @@ export default function Contact() {
           min-width: 0;
         }
 
-        /* GLASS PANELS */
-
         .contact-glass-panel {
           position: relative;
           height: 100%;
           overflow: hidden;
           border: 1px solid rgba(148, 163, 184, 0.16);
           border-radius: 20px;
-          background: linear-gradient(
-            145deg,
-            rgba(15, 23, 42, 0.83),
-            rgba(15, 23, 42, 0.43)
-          );
+          background: linear-gradient(145deg, rgba(15, 23, 42, 0.83), rgba(15, 23, 42, 0.43));
           backdrop-filter: blur(20px);
           -webkit-backdrop-filter: blur(20px);
           box-shadow: 0 20px 65px rgba(0, 0, 0, 0.13);
-          transition:
-            border-color 0.4s ease,
-            box-shadow 0.4s ease;
+          transition: border-color 0.4s ease, box-shadow 0.4s ease;
           transform-style: preserve-3d;
           will-change: transform;
         }
 
         .contact-glass-panel:hover {
           border-color: rgba(56, 189, 248, 0.35);
-          box-shadow:
-            0 25px 75px rgba(0, 0, 0, 0.2),
-            0 0 35px rgba(56, 189, 248, 0.045);
+          box-shadow: 0 25px 75px rgba(0, 0, 0, 0.2), 0 0 35px rgba(56, 189, 248, 0.045);
         }
 
         .contact-panel-highlight {
@@ -957,11 +914,7 @@ export default function Contact() {
           z-index: 0;
           pointer-events: none;
           opacity: 0;
-          background: radial-gradient(
-            circle at 50% 0%,
-            rgba(56, 189, 248, 0.11),
-            transparent 65%
-          );
+          background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.11), transparent 65%);
           transition: opacity 0.4s ease;
         }
 
@@ -1014,8 +967,6 @@ export default function Contact() {
           font-family: 'DM Mono', monospace;
           font-size: 11px;
         }
-
-        /* INFO */
 
         .contact-info-intro {
           margin-bottom: 35px;
@@ -1105,8 +1056,6 @@ export default function Contact() {
           transform: translate(3px, -3px);
         }
 
-        /* SOCIALS */
-
         .contact-social-area {
           padding-top: 27px;
           margin-top: 12px;
@@ -1177,8 +1126,6 @@ export default function Contact() {
         .contact-side-note svg {
           color: var(--contact-purple);
         }
-
-        /* FORM */
 
         .contact-form-heading {
           display: flex;
@@ -1252,10 +1199,7 @@ export default function Contact() {
           color: #f8fafc;
           font-family: inherit;
           font-size: 12px;
-          transition:
-            border-color 0.3s ease,
-            background 0.3s ease,
-            box-shadow 0.3s ease;
+          transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
         }
 
         .contact-field input {
@@ -1288,8 +1232,6 @@ export default function Contact() {
           font-size: 9px;
         }
 
-        /* FEEDBACK */
-
         .contact-feedback {
           display: flex;
           align-items: flex-start;
@@ -1317,8 +1259,6 @@ export default function Contact() {
           background: rgba(248, 113, 113, 0.07);
         }
 
-        /* SUBMIT */
-
         .contact-submit {
           display: flex;
           align-items: center;
@@ -1329,19 +1269,13 @@ export default function Contact() {
           padding: 0 20px;
           border: 1px solid rgba(56, 189, 248, 0.5);
           border-radius: 9px;
-          background: linear-gradient(
-            110deg,
-            rgba(14, 165, 233, 0.95),
-            rgba(99, 102, 241, 0.95)
-          );
+          background: linear-gradient(110deg, rgba(14, 165, 233, 0.95), rgba(99, 102, 241, 0.95));
           color: white;
           font-family: 'DM Mono', monospace;
           font-size: 10px;
           letter-spacing: 1.4px;
           cursor: pointer;
-          transition:
-            box-shadow 0.3s ease,
-            filter 0.3s ease;
+          transition: box-shadow 0.3s ease, filter 0.3s ease;
         }
 
         .contact-submit:hover:not(:disabled) {
@@ -1389,8 +1323,6 @@ export default function Contact() {
           background: #34d399;
         }
 
-        /* BOTTOM */
-
         .contact-bottom {
           position: relative;
           display: flex;
@@ -1408,11 +1340,7 @@ export default function Contact() {
           left: 0;
           width: 90px;
           height: 1px;
-          background: linear-gradient(
-            90deg,
-            var(--contact-blue),
-            var(--contact-purple)
-          );
+          background: linear-gradient(90deg, var(--contact-blue), var(--contact-purple));
         }
 
         .contact-bottom-content > span {
@@ -1451,8 +1379,6 @@ export default function Contact() {
           transform: rotate(45deg);
           box-shadow: 0 0 30px rgba(56, 189, 248, 0.25);
         }
-
-        /* RESPONSIVE */
 
         @media (max-width: 950px) {
           .contact-heading {
@@ -1585,8 +1511,6 @@ export default function Contact() {
             font-size: 21px;
           }
         }
-
-        /* REDUCED MOTION */
 
         @media (prefers-reduced-motion: reduce) {
           .contact-premium *,

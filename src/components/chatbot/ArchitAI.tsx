@@ -54,6 +54,7 @@ type DashboardTab = "chat" | "history";
 
 const AERIX_WELCOME_MESSAGE =
   "Hey! I'm AERIX. How can I help you today?";
+
 /* =========================================================
    MAIN COMPONENT
 ========================================================= */
@@ -70,11 +71,18 @@ export default function ArchitAI() {
   const [editingTitle, setEditingTitle] =
     useState("");
 
-  const [currentlySpeakingMessageId, setCurrentlySpeakingMessageId] =
-    useState<string | null>(null);
+  const [
+    currentlySpeakingMessageId,
+    setCurrentlySpeakingMessageId,
+  ] = useState<string | null>(null);
 
   const messageEndRef =
     useRef<HTMLDivElement>(null);
+
+  const welcomeTimerRef =
+    useRef<number | null>(null);
+
+  const mountedRef = useRef(true);
 
   /* =======================================================
      CHAT SYSTEM
@@ -142,9 +150,16 @@ export default function ArchitAI() {
 
   /* =======================================================
      CENTRAL SPEECH STOP FUNCTION
+
+     Stops current speech and cancels pending welcome speech.
   ======================================================= */
 
   const stopAERIXSpeech = useCallback(() => {
+    if (welcomeTimerRef.current !== null) {
+      window.clearTimeout(welcomeTimerRef.current);
+      welcomeTimerRef.current = null;
+    }
+
     stopSpeakingRef.current();
 
     setCurrentlySpeakingMessageId(null);
@@ -152,7 +167,9 @@ export default function ArchitAI() {
 
   /* =======================================================
      MANUAL MESSAGE SPEECH
-     Only plays when visitor clicks speaker button.
+
+     Gemini responses only speak when the visitor
+     clicks the speaker button.
   ======================================================= */
 
   const handleSpeak = useCallback(
@@ -168,15 +185,12 @@ export default function ArchitAI() {
 
   /* =======================================================
      AUTOMATIC WELCOME SPEECH
-     
-     This is the ONLY automatic speech in AERIX.
-     
-     It plays when the visitor opens AERIX.
-     Gemini responses will NOT automatically speak.
-  ======================================================= */
 
-  const welcomeTimerRef =
-    useRef<number | null>(null);
+     This is the ONLY automatic speech in AERIX.
+
+     It plays when the visitor opens AERIX.
+     Gemini responses never automatically speak.
+  ======================================================= */
 
   useEffect(() => {
     if (!isOpen || !isSpeechSupported) {
@@ -185,6 +199,20 @@ export default function ArchitAI() {
 
     welcomeTimerRef.current =
       window.setTimeout(() => {
+        welcomeTimerRef.current = null;
+
+        if (
+          !isOpen ||
+          !mountedRef.current
+        ) {
+          return;
+        }
+
+        // Do not interrupt microphone input.
+        if (isListening) {
+          return;
+        }
+
         stopSpeakingRef.current();
 
         setCurrentlySpeakingMessageId(null);
@@ -195,7 +223,9 @@ export default function ArchitAI() {
 
     return () => {
       if (welcomeTimerRef.current !== null) {
-        window.clearTimeout(welcomeTimerRef.current);
+        window.clearTimeout(
+          welcomeTimerRef.current
+        );
 
         welcomeTimerRef.current = null;
       }
@@ -203,6 +233,7 @@ export default function ArchitAI() {
   }, [
     isOpen,
     isSpeechSupported,
+    isListening,
   ]);
 
   /* =======================================================
@@ -245,14 +276,24 @@ export default function ArchitAI() {
   ======================================================= */
 
   useEffect(() => {
+    mountedRef.current = true;
+
     return () => {
+      mountedRef.current = false;
+
+      if (welcomeTimerRef.current !== null) {
+        window.clearTimeout(
+          welcomeTimerRef.current
+        );
+
+        welcomeTimerRef.current = null;
+      }
+
       stopSpeakingRef.current();
 
       stopListening();
     };
-  }, [
-    stopListening,
-  ]);
+  }, [stopListening]);
 
   /* =======================================================
      INPUT CHANGE

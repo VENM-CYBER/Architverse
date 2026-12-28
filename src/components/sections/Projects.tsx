@@ -11,7 +11,6 @@ import {
   ArrowUpRight,
   Code2,
   ExternalLink,
-  Sparkles,
   Activity,
   Blocks,
   Building2,
@@ -20,7 +19,7 @@ import {
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
-import type { MouseEvent } from "react";
+import type { CSSProperties, MouseEvent } from "react";
 
 import { supabase } from "../../lib/supabase";
 
@@ -216,7 +215,16 @@ function ProjectCard({
   const handleMouseLeave = () => {
     mouseX.set(0);
     mouseY.set(0);
+
+    glowX.set(50);
+    glowY.set(50);
   };
+
+  const mouseGlow = useTransform(
+    [glowX, glowY],
+    ([x, y]) =>
+      `radial-gradient(350px circle at ${x}% ${y}%, ${theme.glow}, transparent 75%)`
+  );
 
   return (
     <motion.article
@@ -235,7 +243,7 @@ function ProjectCard({
           "--project-glow": theme.glow,
           "--glow-x": glowX,
           "--glow-y": glowY,
-        } as React.CSSProperties}
+        } as CSSProperties}
         className="project-card relative flex h-full flex-col overflow-hidden"
       >
         {/* CARD BACKGROUND */}
@@ -247,11 +255,7 @@ function ProjectCard({
         <motion.div
           className="project-mouse-glow pointer-events-none absolute inset-0"
           style={{
-            background: useTransform(
-              [glowX, glowY],
-              ([x, y]) =>
-                `radial-gradient(350px circle at ${x}% ${y}%, ${theme.glow}, transparent 75%)`
-            ),
+            background: mouseGlow,
           }}
         />
 
@@ -293,7 +297,7 @@ function ProjectCard({
               className="project-number"
               style={{ color: `${theme.color}70` }}
             >
-              0{index + 1}
+              {String(index + 1).padStart(2, "0")}
             </span>
           </div>
 
@@ -308,6 +312,7 @@ function ProjectCard({
                 className="project-category-dot"
                 style={{ background: theme.color }}
               />
+
               {project.category || "ENGINEERING PROJECT"}
             </span>
 
@@ -354,6 +359,7 @@ function ProjectCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="project-link"
+                  aria-label={`View ${project.title} source code on GitHub`}
                 >
                   GitHub
                   <ExternalLink size={13} />
@@ -367,6 +373,7 @@ function ProjectCard({
                   rel="noopener noreferrer"
                   className="project-link project-link-primary"
                   style={{ color: theme.color }}
+                  aria-label={`View ${project.title} live preview`}
                 >
                   Live Preview
                   <ArrowUpRight size={15} />
@@ -379,6 +386,7 @@ function ProjectCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="project-link"
+                  aria-label={`View ${project.title} report`}
                 >
                   Report
                   <FileText size={13} />

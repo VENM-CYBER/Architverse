@@ -1,5 +1,15 @@
-import { useCallback, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useState,
+} from "react";
+
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
 
 import {
   ArrowDown,
@@ -13,28 +23,76 @@ import {
   FileText,
 } from "lucide-react";
 
-import StarField from "./components/three/StarField";
+// =========================================
+// LAZY LOADED COMPONENTS
+// =========================================
+
+const StarField = lazy(
+  () => import("./components/three/StarField")
+);
+
+const About = lazy(
+  () => import("./components/sections/About")
+);
+
+const Skills = lazy(
+  () => import("./components/sections/Skills")
+);
+
+const Experience = lazy(
+  () => import("./components/sections/Experience")
+);
+
+const Projects = lazy(
+  () => import("./components/sections/Projects")
+);
+
+const Contact = lazy(
+  () => import("./components/sections/Contact")
+);
+
+const ArchitAI = lazy(
+  () => import("./components/chatbot/ArchitAI")
+);
+
+const Admin = lazy(
+  () => import("./pages/Admin")
+);
+
+const AdminLogin = lazy(
+  () => import("./pages/AdminLogin")
+);
+
+// Preloader remains eagerly loaded.
 import Preloader from "./components/preloader/Preloader";
 
-import About from "./components/sections/About";
-import Skills from "./components/sections/Skills";
-import Experience from "./components/sections/Experience";
-import Projects from "./components/sections/Projects";
-import Contact from "./components/sections/Contact";
-
-import ArchitAI from "./components/chatbot/ArchitAI";
-
-import Admin from "./pages/Admin";
-import AdminLogin from "./pages/AdminLogin";
-
 import "./App.css";
+
+// =========================================
+// LOADING FALLBACK
+// =========================================
+
+const LoadingFallback = () => (
+  <div
+    className="app-loading-fallback"
+    aria-hidden="true"
+  />
+);
+
+// =========================================
+// RESUME
+// =========================================
 
 const Resume = () => (
   <main aria-label="Resume">
     <iframe
       title="Resume"
       src="/resume.pdf"
-      style={{ width: "100%", height: "100vh", border: 0 }}
+      style={{
+        width: "100%",
+        height: "100vh",
+        border: 0,
+      }}
     />
   </main>
 );
@@ -57,24 +115,57 @@ const navigation = [
   { label: "Contact", href: "#contact" },
 ];
 
+// =========================================
+// APP
+// =========================================
+
 export default function App() {
+  const [loading, setLoading] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const shouldReduceMotion = useReducedMotion();
+
   const currentPath =
     window.location.pathname.replace(/\/+$/, "") || "/";
+
+  // =========================================
+  // CALLBACKS
+  // =========================================
+
+  const handlePreloaderComplete = useCallback(() => {
+    setLoading(false);
+  }, []);
+
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+  }, []);
+
+  const toggleMenu = useCallback(() => {
+    setMenuOpen((previous) => !previous);
+  }, []);
 
   // =========================================
   // ADMIN ROUTING
   // =========================================
 
   if (currentPath === "/admin/login") {
-    return <AdminLogin />;
+    return (
+      <Suspense fallback={<LoadingFallback />}>
+        <AdminLogin />
+      </Suspense>
+    );
   }
 
   if (currentPath === "/admin") {
-    return <Admin />;
+    return (
+      <Suspense fallback={<LoadingFallback />}>
+        <Admin />
+      </Suspense>
+    );
   }
 
   // =========================================
-  // PUBLIC RESUME ROUTING
+  // RESUME ROUTING
   // =========================================
 
   if (currentPath === "/resume") {
@@ -82,50 +173,81 @@ export default function App() {
   }
 
   // =========================================
-  // PORTFOLIO STATE
+  // ANIMATION SETTINGS
   // =========================================
 
-  const [loading, setLoading] = useState(true);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const entranceTransition = shouldReduceMotion
+    ? { duration: 0 }
+    : {
+        duration: 0.45,
+        ease: "easeOut" as const,
+      };
 
-  const handlePreloaderComplete = useCallback(() => {
-    setLoading(false);
-  }, []);
+  const orbitAnimation = shouldReduceMotion
+    ? { y: 0 }
+    : {
+        y: [0, -9, 0],
+      };
 
-  const closeMenu = () => {
-    setMenuOpen(false);
-  };
+  const orbitTransition = shouldReduceMotion
+    ? { duration: 0 }
+    : {
+        duration: 5,
+        repeat: Infinity,
+        ease: "easeInOut" as const,
+      };
 
   return (
     <>
-      {/* ================= PRELOADER ================= */}
+      {/* =========================================
+          PRELOADER
+      ========================================= */}
 
       <AnimatePresence>
         {loading && (
-          <Preloader onComplete={handlePreloaderComplete} />
+          <Preloader
+            onComplete={handlePreloaderComplete}
+          />
         )}
       </AnimatePresence>
 
-      {/* ================= BACKGROUND ================= */}
+      {/* =========================================
+          BACKGROUND
+      ========================================= */}
 
       <div className="background">
         <div className="background-gradient" />
+
         <div className="background-glow" />
 
-        <StarField />
+        <Suspense fallback={null}>
+          <StarField />
+        </Suspense>
 
         <div className="noise-overlay" />
       </div>
 
       <div className="app-content">
 
-        {/* ================= NAVBAR ================= */}
+        {/* =========================================
+            NAVBAR
+        ========================================= */}
 
         <motion.header
           className="navbar"
-          initial={{ opacity: 0, y: -25 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
+          initial={
+            shouldReduceMotion
+              ? false
+              : {
+                  opacity: 0,
+                  y: -15,
+                }
+          }
+          animate={{
+            opacity: 1,
+            y: 0,
+          }}
+          transition={entranceTransition}
         >
           <div className="navbar-container">
 
@@ -136,15 +258,27 @@ export default function App() {
               className="navbar-logo"
               onClick={closeMenu}
             >
-              <span className="logo-bracket">&lt;</span>
+              <span className="logo-bracket">
+                &lt;
+              </span>
+
               ARCHIT
-              <span className="logo-highlight">VERSE</span>
-              <span className="logo-bracket">/&gt;</span>
+
+              <span className="logo-highlight">
+                VERSE
+              </span>
+
+              <span className="logo-bracket">
+                /&gt;
+              </span>
             </a>
 
             {/* DESKTOP NAVIGATION */}
 
-            <nav className="desktop-nav">
+            <nav
+              className="desktop-nav"
+              aria-label="Main navigation"
+            >
               {navigation.map((item) => {
                 const Icon = item.icon;
 
@@ -159,7 +293,10 @@ export default function App() {
                     {item.label === "Resume" && Icon && (
                       <Icon
                         size={13}
-                        style={{ marginLeft: 5 }}
+                        aria-hidden="true"
+                        style={{
+                          marginLeft: 5,
+                        }}
                       />
                     )}
                   </a>
@@ -174,20 +311,26 @@ export default function App() {
               className="navbar-contact"
             >
               Let's Talk
-              <ArrowUpRight size={16} />
+
+              <ArrowUpRight
+                size={16}
+                aria-hidden="true"
+              />
             </a>
 
             {/* MOBILE MENU BUTTON */}
 
             <button
+              type="button"
               className="mobile-menu-button"
-              onClick={() =>
-                setMenuOpen((previous) => !previous)
-              }
+              onClick={toggleMenu}
               aria-label={
-                menuOpen ? "Close menu" : "Open menu"
+                menuOpen
+                  ? "Close menu"
+                  : "Open menu"
               }
               aria-expanded={menuOpen}
+              aria-controls="mobile-navigation"
             >
               {menuOpen ? (
                 <X size={24} />
@@ -198,57 +341,64 @@ export default function App() {
 
           </div>
 
-          {/* MOBILE NAVIGATION */}
+          {/* =========================================
+              MOBILE NAVIGATION
+          ========================================= */}
 
-          <AnimatePresence>
+          <AnimatePresence initial={false}>
             {menuOpen && (
               <motion.nav
+                id="mobile-navigation"
                 className="mobile-nav"
-                initial={{
-                  opacity: 0,
-                  height: 0,
-                }}
+                aria-label="Mobile navigation"
+                initial={
+                  shouldReduceMotion
+                    ? false
+                    : {
+                        opacity: 0,
+                        y: -6,
+                      }
+                }
                 animate={{
                   opacity: 1,
-                  height: "auto",
+                  y: 0,
                 }}
                 exit={{
                   opacity: 0,
-                  height: 0,
+                  y: -6,
                 }}
-                transition={{ duration: 0.3 }}
+                transition={{
+                  duration: shouldReduceMotion
+                    ? 0
+                    : 0.16,
+                  ease: "easeOut",
+                }}
               >
-                {navigation.map((item, index) => (
-                  <motion.a
+                {navigation.map((item) => (
+                  <a
                     key={item.label}
                     href={item.href}
                     className="mobile-nav-link"
-                    initial={{
-                      opacity: 0,
-                      x: -15,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      x: 0,
-                    }}
-                    transition={{
-                      delay: index * 0.05,
-                    }}
                     onClick={closeMenu}
                   >
                     <span>
                       {item.label}
                     </span>
 
-                    <ArrowUpRight size={16} />
-                  </motion.a>
+                    <ArrowUpRight
+                      size={16}
+                      aria-hidden="true"
+                    />
+                  </a>
                 ))}
               </motion.nav>
             )}
           </AnimatePresence>
         </motion.header>
 
-        {/* ================= HERO ================= */}
+        {/* =========================================
+            HERO SECTION
+        ========================================= */}
 
         <main>
 
@@ -256,27 +406,34 @@ export default function App() {
             id="home"
             className="hero-section"
           >
-
             <div className="hero-container">
+
+              {/* HERO CONTENT */}
 
               <motion.div
                 className="hero-content"
-                initial={{
-                  opacity: 0,
-                  y: 35,
-                }}
+                initial={
+                  shouldReduceMotion
+                    ? false
+                    : {
+                        opacity: 0,
+                        y: 20,
+                      }
+                }
                 animate={{
                   opacity: 1,
                   y: 0,
                 }}
                 transition={{
-                  duration: 0.9,
-                  delay: 0.4,
+                  duration: shouldReduceMotion
+                    ? 0
+                    : 0.55,
+                  ease: "easeOut",
                 }}
               >
-
                 <div className="hero-status">
                   <span className="status-indicator" />
+
                   <span>
                     AVAILABLE FOR OPPORTUNITIES
                   </span>
@@ -288,6 +445,7 @@ export default function App() {
 
                 <h1 className="hero-title">
                   Archit
+
                   <span className="hero-title-highlight">
                     {" "}Deep.
                   </span>
@@ -295,9 +453,11 @@ export default function App() {
 
                 <h2 className="hero-subtitle">
                   Aspiring AI Engineer
+
                   <span className="hero-subtitle-divider">
                     {" / "}
                   </span>
+
                   ML Engineer
                 </h2>
 
@@ -316,6 +476,8 @@ export default function App() {
                   <span>Cybersecurity</span>
                 </div>
 
+                {/* HERO ACTIONS */}
+
                 <div className="hero-actions">
 
                   <a
@@ -323,14 +485,22 @@ export default function App() {
                     className="hero-primary-button"
                   >
                     Explore My Work
-                    <ArrowUpRight size={18} />
+
+                    <ArrowUpRight
+                      size={18}
+                      aria-hidden="true"
+                    />
                   </a>
 
                   <a
                     href="#contact"
                     className="hero-secondary-button"
                   >
-                    <Mail size={17} />
+                    <Mail
+                      size={17}
+                      aria-hidden="true"
+                    />
+
                     Get In Touch
                   </a>
 
@@ -342,42 +512,67 @@ export default function App() {
                   href="/resume"
                   className="hero-resume-link"
                 >
-                  <FileText size={16} />
+                  <FileText
+                    size={16}
+                    aria-hidden="true"
+                  />
+
                   View My Resume
-                  <ArrowUpRight size={15} />
+
+                  <ArrowUpRight
+                    size={15}
+                    aria-hidden="true"
+                  />
                 </a>
 
+                {/* SCROLL INDICATOR */}
+
                 <div className="hero-scroll">
-                  <ArrowDown size={15} />
-                  <span>SCROLL TO EXPLORE</span>
+                  <ArrowDown
+                    size={15}
+                    aria-hidden="true"
+                  />
+
+                  <span>
+                    SCROLL TO EXPLORE
+                  </span>
                 </div>
 
               </motion.div>
 
-              {/* HERO ORBIT */}
+              {/* =========================================
+                  HERO VISUAL
+              ========================================= */}
 
               <motion.div
                 className="hero-visual"
-                initial={{
-                  opacity: 0,
-                  scale: 0.8,
-                }}
+                initial={
+                  shouldReduceMotion
+                    ? false
+                    : {
+                        opacity: 0,
+                        scale: 0.94,
+                      }
+                }
                 animate={{
                   opacity: 1,
                   scale: 1,
                 }}
                 transition={{
-                  duration: 1.2,
-                  delay: 0.5,
+                  duration: shouldReduceMotion
+                    ? 0
+                    : 0.65,
+                  ease: "easeOut",
                 }}
               >
-
                 <div className="hero-orbit orbit-one" />
                 <div className="hero-orbit orbit-two" />
                 <div className="hero-orbit orbit-three" />
 
                 <div className="hero-core">
+
                   <div className="hero-core-inner">
+
                     <span className="hero-core-symbol">
                       A<span>.</span>
                     </span>
@@ -385,46 +580,46 @@ export default function App() {
                     <span className="hero-core-label">
                       ARCHITVERSE
                     </span>
+
                   </div>
+
                 </div>
+
+                {/* ORBIT ICON 1 */}
 
                 <motion.div
                   className="orbit-icon orbit-icon-one"
-                  animate={{
-                    y: [0, -12, 0],
-                  }}
-                  transition={{
-                    duration: 4,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
+                  animate={orbitAnimation}
+                  transition={orbitTransition}
                 >
                   <Code2 size={22} />
                 </motion.div>
 
+                {/* ORBIT ICON 2 */}
+
                 <motion.div
                   className="orbit-icon orbit-icon-two"
-                  animate={{
-                    y: [0, 12, 0],
-                  }}
+                  animate={
+                    shouldReduceMotion
+                      ? { y: 0 }
+                      : { y: [0, 9, 0] }
+                  }
                   transition={{
-                    duration: 5,
-                    repeat: Infinity,
-                    ease: "easeInOut",
+                    ...orbitTransition,
+                    duration: 5.5,
                   }}
                 >
                   <Network size={22} />
                 </motion.div>
 
+                {/* ORBIT ICON 3 */}
+
                 <motion.div
                   className="orbit-icon orbit-icon-three"
-                  animate={{
-                    y: [0, -10, 0],
-                  }}
+                  animate={orbitAnimation}
                   transition={{
+                    ...orbitTransition,
                     duration: 4.5,
-                    repeat: Infinity,
-                    ease: "easeInOut",
                   }}
                 >
                   <Sparkles size={22} />
@@ -434,39 +629,51 @@ export default function App() {
 
             </div>
 
+            {/* HERO BOTTOM LINE */}
+
             <div className="hero-bottom-line">
+
               <span>
                 AI • TECHNOLOGY • INNOVATION
               </span>
 
-              <span>01 / 06</span>
+              <span>
+                01 / 06
+              </span>
+
             </div>
 
           </section>
 
-          {/* ================= ABOUT ================= */}
+          {/* =========================================
+              PORTFOLIO SECTIONS
+          ========================================= */}
 
-          <About />
+          <Suspense fallback={<LoadingFallback />}>
+            <About />
+          </Suspense>
 
-          {/* ================= SKILLS ================= */}
+          <Suspense fallback={<LoadingFallback />}>
+            <Skills />
+          </Suspense>
 
-          <Skills />
+          <Suspense fallback={<LoadingFallback />}>
+            <Experience />
+          </Suspense>
 
-          {/* ================= EXPERIENCE ================= */}
+          <Suspense fallback={<LoadingFallback />}>
+            <Projects />
+          </Suspense>
 
-          <Experience />
-
-          {/* ================= PROJECTS ================= */}
-
-          <Projects />
-
-          {/* ================= CONTACT ================= */}
-
-          <Contact />
+          <Suspense fallback={<LoadingFallback />}>
+            <Contact />
+          </Suspense>
 
         </main>
 
-        {/* ================= FOOTER ================= */}
+        {/* =========================================
+            FOOTER
+        ========================================= */}
 
         <footer className="site-footer">
 
@@ -492,6 +699,7 @@ export default function App() {
               </span>
 
               <div className="footer-links">
+
                 <a href="/resume">
                   Resume
                 </a>
@@ -499,6 +707,7 @@ export default function App() {
                 <a href="#home">
                   Back to top ↑
                 </a>
+
               </div>
 
             </div>
@@ -509,9 +718,13 @@ export default function App() {
 
       </div>
 
-      {/* ================= ARCHIT AI ================= */}
+      {/* =========================================
+          AERIX AI
+      ========================================= */}
 
-      <ArchitAI />
+      <Suspense fallback={null}>
+        <ArchitAI />
+      </Suspense>
 
     </>
   );

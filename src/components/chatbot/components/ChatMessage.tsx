@@ -32,10 +32,6 @@ interface ChatMessageProps {
   isSpeechSupported?: boolean;
 }
 
-/* =========================================================
-   TIME FORMAT
-========================================================= */
-
 function formatTime(timestamp: number): string {
   return new Intl.DateTimeFormat("en-IN", {
     hour: "2-digit",
@@ -44,16 +40,10 @@ function formatTime(timestamp: number): string {
   }).format(timestamp);
 }
 
-/* =========================================================
-   EXTRACT CODE TEXT
-========================================================= */
-
 function extractText(children: ReactNode): string {
   if (typeof children === "string") return children;
 
-  if (typeof children === "number") {
-    return String(children);
-  }
+  if (typeof children === "number") return String(children);
 
   if (Array.isArray(children)) {
     return children.map(extractText).join("");
@@ -72,16 +62,9 @@ function extractText(children: ReactNode): string {
   return "";
 }
 
-/* =========================================================
-   CLIPBOARD HELPER
-========================================================= */
-
 async function writeToClipboard(text: string): Promise<boolean> {
   try {
-    if (
-      navigator.clipboard &&
-      window.isSecureContext
-    ) {
+    if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);
       return true;
     }
@@ -115,10 +98,6 @@ async function writeToClipboard(text: string): Promise<boolean> {
   }
 }
 
-/* =========================================================
-   CHAT MESSAGE
-========================================================= */
-
 export default function ChatMessage({
   message,
   onSpeak,
@@ -130,10 +109,6 @@ export default function ChatMessage({
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   const isUser = message.role === "user";
-
-  /* =======================================================
-     COPY COMPLETE MESSAGE
-  ======================================================= */
 
   const copyText = async (text: string) => {
     const success = await writeToClipboard(text);
@@ -149,10 +124,6 @@ export default function ChatMessage({
       setCopied(false);
     }, 1800);
   };
-
-  /* =======================================================
-     COPY CODE BLOCK
-  ======================================================= */
 
   const copyCode = async (code: string, id: string) => {
     const success = await writeToClipboard(code);
@@ -171,10 +142,6 @@ export default function ChatMessage({
     }, 1800);
   };
 
-  /* =======================================================
-     VOICE ACTION
-  ======================================================= */
-
   const handleVoiceAction = () => {
     if (isSpeaking) {
       onStop?.();
@@ -183,10 +150,6 @@ export default function ChatMessage({
 
     onSpeak?.(message.content);
   };
-
-  /* =======================================================
-     MARKDOWN COMPONENTS
-  ======================================================= */
 
   const components = {
     pre: ({ children, ...props }: ComponentProps<"pre">) => {
@@ -221,9 +184,7 @@ export default function ChatMessage({
 
       return (
         <div className="archit-ai-code-wrapper">
-
           <div className="archit-ai-code-toolbar">
-
             <div className="archit-ai-code-language">
               <span className="archit-ai-code-language-dot" />
               {language.toUpperCase()}
@@ -232,26 +193,24 @@ export default function ChatMessage({
             <button
               type="button"
               onClick={() => void copyCode(codeText, codeId)}
-              aria-label="Copy code"
-              title="Copy code"
+              aria-label={
+                copiedCode === codeId
+                  ? "Code copied"
+                  : "Copy code"
+              }
+              className={`archit-ai-copy-icon-button ${
+                copiedCode === codeId ? "copied" : ""
+              }`}
             >
               {copiedCode === codeId ? (
-                <>
-                  <Check size={13} />
-                  Copied
-                </>
+                <Check size={14} />
               ) : (
-                <>
-                  <Copy size={13} />
-                  Copy code
-                </>
+                <Copy size={14} />
               )}
             </button>
-
           </div>
 
           <pre {...props}>{children}</pre>
-
         </div>
       );
     },
@@ -280,10 +239,6 @@ export default function ChatMessage({
     ),
   };
 
-  /* =======================================================
-     RENDER
-  ======================================================= */
-
   return (
     <motion.article
       className={`archit-ai-message ${
@@ -303,11 +258,7 @@ export default function ChatMessage({
       }}
       layout
     >
-
-      {/* MESSAGE AVATAR */}
-
       <div className="archit-ai-message-avatar">
-
         {isUser ? (
           <div className="archit-ai-user-avatar">
             <UserRound size={16} />
@@ -317,17 +268,10 @@ export default function ChatMessage({
             <Bot size={17} />
           </div>
         )}
-
       </div>
 
-      {/* MESSAGE CONTENT */}
-
       <div className="archit-ai-message-content">
-
-        {/* MESSAGE HEADER */}
-
         <div className="archit-ai-message-meta">
-
           <span className="archit-ai-message-author">
             {isUser ? "You" : "AERIX"}
           </span>
@@ -342,20 +286,15 @@ export default function ChatMessage({
           <span className="archit-ai-message-time">
             {formatTime(message.timestamp)}
           </span>
-
         </div>
 
-        {/* MESSAGE BODY */}
-
         <div className="archit-ai-bubble">
-
           {isUser ? (
             <p className="archit-ai-user-text">
               {message.content}
             </p>
           ) : (
             <div className="archit-ai-markdown">
-
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 rehypePlugins={[rehypeHighlight]}
@@ -363,36 +302,28 @@ export default function ChatMessage({
               >
                 {message.content}
               </ReactMarkdown>
-
             </div>
           )}
-
         </div>
-
-        {/* MESSAGE ACTIONS */}
 
         {!isUser && (
           <div className="archit-ai-message-actions">
-
-            {/* COPY RESPONSE */}
-
-           <button
-  type="button"
-  onClick={() => void copyText(message.content)}
-  aria-label={copied ? "Copied response" : "Copy response"}
-  title={copied ? "Copied!" : "Copy response"}
-  className={`archit-ai-copy-icon-button ${
-    copied ? "copied" : ""
-  }`}
->
-  {copied ? (
-    <Check size={15} />
-  ) : (
-    <Copy size={15} />
-  )}
-</button>
-
-            {/* VOICE CONTROL */}
+            <button
+              type="button"
+              onClick={() => void copyText(message.content)}
+              aria-label={
+                copied ? "Copied response" : "Copy response"
+              }
+              className={`archit-ai-copy-icon-button ${
+                copied ? "copied" : ""
+              }`}
+            >
+              {copied ? (
+                <Check size={15} />
+              ) : (
+                <Copy size={15} />
+              )}
+            </button>
 
             {isSpeechSupported && onSpeak && (
               <motion.button
@@ -411,14 +342,9 @@ export default function ChatMessage({
                 className={`archit-ai-voice-icon-button ${
                   isSpeaking ? "speaking" : ""
                 }`}
-                whileHover={{
-                  scale: 1.12,
-                }}
-                whileTap={{
-                  scale: 0.9,
-                }}
+                whileHover={{ scale: 1.12 }}
+                whileTap={{ scale: 0.9 }}
               >
-
                 {isSpeaking ? (
                   <Square
                     size={12}
@@ -431,15 +357,11 @@ export default function ChatMessage({
                     strokeWidth={2}
                   />
                 )}
-
               </motion.button>
             )}
-
           </div>
         )}
-
       </div>
-
     </motion.article>
   );
 }

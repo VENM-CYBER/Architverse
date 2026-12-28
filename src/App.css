@@ -5550,3 +5550,97 @@ canvas {
     flex-wrap: wrap;
   }
 }
+/* ARCHITVERSE — STARFIELD */
+
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #050510;
+}
+
+.background .starfield {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.background .starfield canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.app-content {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+#root {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+}
+/* =========================================
+   PREMIUM HERO SOCIAL LINKS
+========================================= */
+
+.hero-social-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.hero-social-links a {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(190, 205, 230, 0.7);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  border-radius: 11px;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.hero-social-links a:hover {
+  color: #67e8f9;
+  border-color: rgba(103, 232, 249, 0.4);
+  background: rgba(34, 211, 238, 0.08);
+  transform: translateY(-3px);
+}
+
+.hero-social-links a:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 4px;
+}
+
+/* Resume page */
+
+.resume-page {
+  width: 100%;
+  min-height: 100vh;
+  background: #050510;
+}
+/* =========================================
+   LAZY COMPONENT LOADING
+========================================= */
+
+.app-loading-fallback {
+  width: 100%;
+  min-height: 80px;
+  pointer-events: none;
+}

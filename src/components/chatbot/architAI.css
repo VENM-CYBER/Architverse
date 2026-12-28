@@ -2420,3 +2420,51 @@
   display: block;
   border-radius: 50%;
 }
+.archit-ai-copy-icon-button {
+  width: 29px;
+  height: 29px;
+  min-width: 29px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(103, 232, 249, 0.18);
+  background: rgba(34, 211, 238, 0.055);
+  color: #8bdbef;
+  cursor: pointer;
+}
+
+.archit-ai-copy-icon-button:hover {
+  background: rgba(34, 211, 238, 0.14);
+  border-color: rgba(103, 232, 249, 0.55);
+  color: #67e8f9;
+}
+
+.archit-ai-copy-icon-button.copied {
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.45);
+}
+.archit-ai-voice-visualizer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 28px;
+  min-width: 42px;
+}
+
+.archit-ai-voice-visualizer span {
+  display: block;
+  width: 3px;
+  height: 4px;
+  border-radius: 10px;
+  background: linear-gradient(
+    180deg,
+    #67e8f9,
+    #818cf8,
+    #a78bfa
+  );
+  box-shadow: 0 0 7px rgba(103, 232, 249, 0.3);
+  transform-origin: center;
+}

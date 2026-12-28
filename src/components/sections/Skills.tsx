@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import type { MouseEvent } from "react";
+import type { MouseEvent, CSSProperties } from "react";
 
 import {
   motion,
@@ -20,8 +20,6 @@ import {
   GitBranch,
   Globe,
   ArrowUpRight,
-  Workflow,
-  Network,
   Braces,
 } from "lucide-react";
 
@@ -326,7 +324,7 @@ function SkillCard({
           transformStyle: "preserve-3d",
           "--skill-glow": category.glow,
           "--skill-color": category.color,
-        } as React.CSSProperties}
+        } as CSSProperties}
         className="skill-card group"
       >
         {/* MOUSE GLOW */}
@@ -428,7 +426,7 @@ function SkillCard({
                 className="skill-tag"
                 style={{
                   "--tag-color": category.color,
-                } as React.CSSProperties}
+                } as CSSProperties}
               >
                 {skill}
               </motion.span>
