@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-
+import "./Admin.css";
 import {
   LockKeyhole,
   Mail,
@@ -14,9 +14,7 @@ import {
 } from "lucide-react";
 
 import { motion } from "framer-motion";
-
 import { supabase } from "../lib/supabase";
-import SecurityScene from "../components/admin/SecurityScene";
 
 export default function AdminLogin() {
   const [email, setEmail] = useState("");
@@ -34,7 +32,6 @@ export default function AdminLogin() {
     setError("");
 
     try {
-      // Step 1: Authenticate user with Supabase
       const { data, error: loginError } =
         await supabase.auth.signInWithPassword({
           email: email.trim(),
@@ -42,15 +39,13 @@ export default function AdminLogin() {
         });
 
       if (loginError) {
-        if (
-          loginError.message.toLowerCase().includes("invalid login")
-        ) {
+        const message = loginError.message.toLowerCase();
+
+        if (message.includes("invalid login")) {
           throw new Error("Incorrect email or password.");
         }
 
-        if (
-          loginError.message.toLowerCase().includes("not confirmed")
-        ) {
+        if (message.includes("not confirmed")) {
           throw new Error("Please verify your email address first.");
         }
 
@@ -61,7 +56,6 @@ export default function AdminLogin() {
         throw new Error("Unable to verify your account.");
       }
 
-      // Step 2: Verify administrator privileges
       const { data: isAdmin, error: adminError } =
         await supabase.rpc("is_admin");
 
@@ -75,7 +69,6 @@ export default function AdminLogin() {
         );
       }
 
-      // Step 3: Redirect verified administrator
       window.location.replace("/admin");
     } catch (err: unknown) {
       setError(
@@ -90,7 +83,6 @@ export default function AdminLogin() {
 
   return (
     <main className="admin-login-page">
-      {/* Background effects */}
       <div className="login-background-grid" />
 
       <div className="login-background-glow login-glow-left" />
@@ -98,27 +90,13 @@ export default function AdminLogin() {
 
       <motion.div
         className="login-experience"
-        initial={{
-          opacity: 0,
-          y: 35,
-          scale: 0.97,
-        }}
-        animate={{
-          opacity: 1,
-          y: 0,
-          scale: 1,
-        }}
-        transition={{
-          duration: 0.85,
-          ease: "easeOut",
-        }}
+        initial={{ opacity: 0, y: 35, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.85, ease: "easeOut" }}
       >
-        {/* =================================
-            LEFT SIDE - LOGIN FORM
-        ================================= */}
+        {/* LEFT — LOGIN FORM */}
 
         <section className="login-form-panel">
-          {/* Brand */}
           <div className="login-brand">
             <div className="login-brand-symbol">
               <ShieldCheck size={24} />
@@ -127,7 +105,6 @@ export default function AdminLogin() {
             <span>ARCHITVERSE</span>
           </div>
 
-          {/* Form content */}
           <div className="login-form-content">
             <motion.div
               className="login-eyebrow"
@@ -157,7 +134,8 @@ export default function AdminLogin() {
             </motion.p>
 
             <form onSubmit={handleLogin}>
-              {/* Email */}
+              {/* EMAIL */}
+
               <div className="login-field">
                 <label htmlFor="admin-email">
                   EMAIL ADDRESS
@@ -179,7 +157,8 @@ export default function AdminLogin() {
                 </div>
               </div>
 
-              {/* Password */}
+              {/* PASSWORD */}
+
               <div className="login-field">
                 <div className="login-label-row">
                   <label htmlFor="admin-password">
@@ -220,18 +199,13 @@ export default function AdminLogin() {
                 </div>
               </div>
 
-              {/* Error message */}
+              {/* ERROR */}
+
               {error && (
                 <motion.div
                   className="login-error"
-                  initial={{
-                    opacity: 0,
-                    y: -8,
-                  }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                  }}
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
                   role="alert"
                 >
                   <AlertCircle size={17} />
@@ -239,7 +213,8 @@ export default function AdminLogin() {
                 </motion.div>
               )}
 
-              {/* Submit button */}
+              {/* SUBMIT */}
+
               <motion.button
                 type="submit"
                 className="login-submit"
@@ -264,14 +239,12 @@ export default function AdminLogin() {
               </motion.button>
             </form>
 
-            {/* Security divider */}
             <div className="login-divider">
               <span />
               <small>AUTHORIZED ACCESS ONLY</small>
               <span />
             </div>
 
-            {/* Authentication protection */}
             <div className="login-protection">
               <ShieldCheck size={17} />
 
@@ -281,21 +254,16 @@ export default function AdminLogin() {
             </div>
           </div>
 
-          {/* Footer */}
           <div className="login-form-footer">
             © {new Date().getFullYear()} ARCHITVERSE
           </div>
         </section>
 
-        {/* =================================
-            RIGHT SIDE - REAL 3D SCENE
-        ================================= */}
+        {/* RIGHT — CSS 3D SECURITY VISUAL */}
 
         <section className="login-visual-panel">
-          {/* Visual background */}
           <div className="visual-grid" />
 
-          {/* Top status */}
           <div className="visual-top-label">
             <span>
               <span className="visual-status-dot" />
@@ -305,26 +273,50 @@ export default function AdminLogin() {
             <ShieldCheck size={19} />
           </div>
 
-          {/* Actual Three.js 3D shield */}
           <div className="visual-scene">
-            <SecurityScene />
+            <motion.div
+              className="security-3d-object"
+              animate={{
+                rotateY: [0, 8, 0, -8, 0],
+                rotateX: [0, 3, 0, -3, 0],
+              }}
+              transition={{
+                duration: 12,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            >
+              <div className="security-orbit orbit-a" />
+              <div className="security-orbit orbit-b" />
+              <div className="security-orbit orbit-c" />
+
+              <div className="security-shield-glow" />
+
+              <div className="security-energy energy-one" />
+              <div className="security-energy energy-two" />
+
+              <div className="security-shield">
+                <div className="shield-inner">
+                  <ShieldCheck size={75} strokeWidth={1.4} />
+                </div>
+              </div>
+
+              <div className="security-particles">
+                <span style={{ top: "-120px", left: "20px" }} />
+                <span style={{ top: "90px", left: "-125px" }} />
+                <span style={{ top: "125px", left: "115px" }} />
+                <span style={{ top: "-35px", left: "145px" }} />
+                <span style={{ top: "150px", left: "-20px" }} />
+                <span style={{ top: "-150px", left: "-95px" }} />
+              </div>
+            </motion.div>
           </div>
 
-          {/* Security information */}
           <motion.div
             className="visual-information"
-            initial={{
-              opacity: 0,
-              y: 15,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            transition={{
-              delay: 0.65,
-              duration: 0.6,
-            }}
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.65, duration: 0.6 }}
           >
             <div className="visual-information-icon">
               <Fingerprint size={22} />
@@ -340,16 +332,13 @@ export default function AdminLogin() {
             </div>
           </motion.div>
 
-          {/* Bottom status */}
           <div className="visual-bottom-label">
             <span>ENCRYPTED SESSION</span>
-
             <span>● SYSTEM ONLINE</span>
           </div>
         </section>
       </motion.div>
 
-      {/* Global footer */}
       <footer className="login-global-footer">
         <span />
         ARCHITVERSE · ADMINISTRATOR PORTAL
