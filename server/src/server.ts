@@ -1,5 +1,6 @@
 import express from "express";
 import dotenv from "dotenv";
+import cors from "cors";
 import { GoogleGenAI } from "@google/genai";
 
 dotenv.config();
@@ -10,7 +11,32 @@ const PORT = Number(process.env.PORT) || 5000;
 const API_KEY = process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
+// ==========================================
+// CORS CONFIGURATION
+// ==========================================
+
+const allowedOrigins = [
+  "https://architverse.architdeep-07.workers.dev",
+  "http://localhost:5173",
+];
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "OPTIONS"],
+    allowedHeaders: ["Content-Type"],
+  })
+);
+
+// ==========================================
+// MIDDLEWARE
+// ==========================================
+
 app.use(express.json({ limit: "1mb" }));
+
+// ==========================================
+// GEMINI CONFIGURATION
+// ==========================================
 
 if (!API_KEY) {
   throw new Error("GEMINI_API_KEY is missing. Check server/.env");
@@ -20,8 +46,12 @@ const ai = new GoogleGenAI({
   apiKey: API_KEY,
 });
 
+// ==========================================
+// AERIX SYSTEM INSTRUCTIONS
+// ==========================================
+
 const SYSTEM_INSTRUCTION = `
-You are ArchitAI, the personal AI assistant on Archit Deep's portfolio website, Architverse.
+You are AERIX, the personal AI assistant on Archit Deep's portfolio website, Architverse.
 
 PERSONALITY:
 - Professional, intelligent, friendly and conversational.
@@ -61,13 +91,21 @@ IMPORTANT RULES:
 - Help recruiters and developers understand Archit's projects and technical interests.
 `;
 
+// ==========================================
+// HEALTH CHECK
+// ==========================================
+
 app.get("/api/health", (_req, res) => {
   res.json({
     success: true,
-    message: "ArchitAI backend is running successfully.",
+    message: "AERIX backend is running successfully.",
     model: MODEL,
   });
 });
+
+// ==========================================
+// AERIX CHAT API
+// ==========================================
 
 app.post("/api/chat", async (req, res) => {
   try {
@@ -91,6 +129,7 @@ app.post("/api/chat", async (req, res) => {
       ? history
           .filter(
             (item: any) =>
+              item &&
               (item.role === "user" || item.role === "assistant") &&
               typeof item.content === "string"
           )
@@ -133,7 +172,7 @@ app.post("/api/chat", async (req, res) => {
       reply,
     });
   } catch (error) {
-    console.error("ArchitAI Error:", error);
+    console.error("AERIX Error:", error);
 
     return res.status(500).json({
       success: false,
@@ -142,11 +181,15 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
+// ==========================================
+// SERVER START
+// ==========================================
+
 app.listen(PORT, () => {
   console.log("------------------------------------");
-  console.log("       ARCHITAI BACKEND ONLINE");
+  console.log("        AERIX BACKEND ONLINE");
   console.log("------------------------------------");
-  console.log(`Server: http://localhost:${PORT}`);
+  console.log(`Port: ${PORT}`);
   console.log(`Model: ${MODEL}`);
   console.log("------------------------------------");
 });
