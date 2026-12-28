@@ -290,7 +290,9 @@ export const useChat = (): UseChatReturn => {
       setError(null);
 
       try {
-        const response = await fetch("/api/chat", {
+        const response = await fetch(
+          "https://architverse-aerix-backend.onrender.com/api/chat",
+          {
           method: "POST",
 
           headers: {
