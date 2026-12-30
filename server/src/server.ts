@@ -9,7 +9,11 @@ const app = express();
 
 const PORT = Number(process.env.PORT) || 5000;
 const API_KEY = process.env.GEMINI_API_KEY;
+
 const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+
+const FALLBACK_MODEL =
+  process.env.GEMINI_FALLBACK_MODEL || "gemini-2.5-flash";
 
 if (!API_KEY) {
   throw new Error("GEMINI_API_KEY is missing.");
@@ -92,6 +96,7 @@ app.get("/api/health", (_req, res) => {
     success: true,
     message: "AERIX backend is running successfully.",
     model: MODEL,
+    fallbackModel: FALLBACK_MODEL,
     timestamp: new Date().toISOString(),
   });
 });
@@ -164,13 +169,101 @@ function getErrorDetails(error: unknown) {
     message?: string;
     status?: number;
     code?: string;
+    error?: {
+      code?: number;
+      status?: string;
+      message?: string;
+    };
   };
 
+  const status =
+    err?.status ??
+    err?.error?.code;
+
   return {
-    message: err?.message || String(error),
-    status: err?.status,
-    code: err?.code,
+    message: err?.message || err?.error?.message || String(error),
+    status: typeof status === "number" ? status : undefined,
+    code: err?.code || err?.error?.status,
   };
+}
+
+// ==========================================
+// RETRY HELPER
+// ==========================================
+
+function wait(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// ==========================================
+// GEMINI RETRY + FALLBACK
+// ==========================================
+
+async function generateAIResponse(contents: any[]) {
+  const models = [...new Set([MODEL, FALLBACK_MODEL])];
+
+  let lastError: unknown;
+
+  for (const model of models) {
+    // Maximum 3 attempts per model.
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        console.log(
+          `Trying Gemini model: ${model}, attempt: ${attempt}`
+        );
+
+        const response = await ai.models.generateContent({
+          model,
+          contents,
+          config: {
+            systemInstruction: SYSTEM_INSTRUCTION,
+            temperature: 0.7,
+            maxOutputTokens: 1200,
+          },
+        });
+
+        if (!response.text?.trim()) {
+          throw new Error("Gemini returned an empty response.");
+        }
+
+        console.log(
+          `Gemini response successful using model: ${model}`
+        );
+
+        return response;
+      } catch (error) {
+        lastError = error;
+
+        const details = getErrorDetails(error);
+        const status = details.status;
+
+        console.error(
+          `Gemini failed: model=${model}, attempt=${attempt}, status=${status}`,
+          details.message
+        );
+
+        // Retry only temporary availability or rate-limit errors.
+        if (status !== 503 && status !== 429) {
+          throw error;
+        }
+
+        // Exponential backoff: 1 second, then 2 seconds.
+        if (attempt < 3) {
+          const delay = 1000 * Math.pow(2, attempt - 1);
+
+          console.log(`Retrying in ${delay}ms...`);
+
+          await wait(delay);
+        }
+      }
+    }
+
+    console.warn(
+      `Model ${model} unavailable. Switching to fallback if available.`
+    );
+  }
+
+  throw lastError || new Error("All Gemini models are unavailable.");
 }
 
 // ==========================================
@@ -185,6 +278,7 @@ app.post("/api/chat", async (req, res) => {
   try {
     const { message, history } = req.body;
 
+    // Validate message.
     if (typeof message !== "string" || !message.trim()) {
       return res.status(400).json({
         success: false,
@@ -199,6 +293,7 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
+    // Normalize conversation history.
     const safeHistory = normalizeHistory(history);
 
     const contents = [
@@ -213,20 +308,15 @@ app.post("/api/chat", async (req, res) => {
       `[${requestId}] Sending request to Gemini. History messages: ${safeHistory.length}`
     );
 
-    const response = await ai.models.generateContent({
-      model: MODEL,
-      contents,
-      config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
-        temperature: 0.7,
-        maxOutputTokens: 1200,
-      },
-    });
+    // Generate response with retry and fallback.
+    const response = await generateAIResponse(contents);
 
     const reply = response.text?.trim();
 
     if (!reply) {
-      console.error(`[${requestId}] Gemini returned an empty response.`);
+      console.error(
+        `[${requestId}] Gemini returned an empty response.`
+      );
 
       return res.status(502).json({
         success: false,
@@ -243,34 +333,41 @@ app.post("/api/chat", async (req, res) => {
   } catch (error) {
     const details = getErrorDetails(error);
 
-    console.error(`[${requestId}] AERIX Gemini Error:`, details);
+    console.error(
+      `[${requestId}] AERIX Gemini Error:`,
+      details
+    );
 
     const status = details.status;
 
     if (status === 429) {
       return res.status(429).json({
         success: false,
-        error: "AERIX is temporarily receiving too many requests. Please try again shortly.",
+        error:
+          "AERIX is temporarily receiving too many requests. Please try again shortly.",
       });
     }
 
     if (status === 503 || status === 502) {
       return res.status(503).json({
         success: false,
-        error: "Gemini is temporarily unavailable. Please try again shortly.",
+        error:
+          "Gemini is temporarily unavailable. Please try again shortly.",
       });
     }
 
     if (status === 401 || status === 403) {
       return res.status(503).json({
         success: false,
-        error: "AERIX authentication failed. Please contact the website administrator.",
+        error:
+          "AERIX authentication failed. Please contact the website administrator.",
       });
     }
 
     return res.status(500).json({
       success: false,
-      error: "Unable to generate an AI response. Please try again.",
+      error:
+        "Unable to generate an AI response. Please try again.",
     });
   }
 });
@@ -284,6 +381,7 @@ app.listen(PORT, () => {
   console.log("        AERIX BACKEND ONLINE");
   console.log("------------------------------------");
   console.log(`Port: ${PORT}`);
-  console.log(`Model: ${MODEL}`);
+  console.log(`Primary Model: ${MODEL}`);
+  console.log(`Fallback Model: ${FALLBACK_MODEL}`);
   console.log("------------------------------------");
 });
