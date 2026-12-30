@@ -11,8 +11,16 @@ const PORT = Number(process.env.PORT) || 5000;
 const API_KEY = process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
+if (!API_KEY) {
+  throw new Error("GEMINI_API_KEY is missing.");
+}
+
+const ai = new GoogleGenAI({
+  apiKey: API_KEY,
+});
+
 // ==========================================
-// CORS CONFIGURATION
+// CORS
 // ==========================================
 
 const allowedOrigins = [
@@ -28,26 +36,10 @@ app.use(
   })
 );
 
-// ==========================================
-// MIDDLEWARE
-// ==========================================
-
 app.use(express.json({ limit: "1mb" }));
 
 // ==========================================
-// GEMINI CONFIGURATION
-// ==========================================
-
-if (!API_KEY) {
-  throw new Error("GEMINI_API_KEY is missing. Check server/.env");
-}
-
-const ai = new GoogleGenAI({
-  apiKey: API_KEY,
-});
-
-// ==========================================
-// AERIX SYSTEM INSTRUCTIONS
+// SYSTEM INSTRUCTION
 // ==========================================
 
 const SYSTEM_INSTRUCTION = `
@@ -100,14 +92,96 @@ app.get("/api/health", (_req, res) => {
     success: true,
     message: "AERIX backend is running successfully.",
     model: MODEL,
+    timestamp: new Date().toISOString(),
   });
 });
+
+// ==========================================
+// HISTORY NORMALIZATION
+// ==========================================
+
+function normalizeHistory(history: unknown) {
+  if (!Array.isArray(history)) {
+    return [];
+  }
+
+  const normalized: Array<{
+    role: "user" | "model";
+    parts: Array<{ text: string }>;
+  }> = [];
+
+  for (const item of history) {
+    if (
+      !item ||
+      typeof item !== "object" ||
+      !("role" in item) ||
+      !("content" in item)
+    ) {
+      continue;
+    }
+
+    const role = item.role;
+    const content = item.content;
+
+    if (
+      (role !== "user" && role !== "assistant") ||
+      typeof content !== "string" ||
+      !content.trim()
+    ) {
+      continue;
+    }
+
+    const geminiRole = role === "assistant" ? "model" : "user";
+    const text = content.trim().slice(0, 10000);
+
+    const previous = normalized[normalized.length - 1];
+
+    // Merge consecutive messages with the same role.
+    if (previous && previous.role === geminiRole) {
+      previous.parts[0].text += "\n\n" + text;
+    } else {
+      normalized.push({
+        role: geminiRole,
+        parts: [{ text }],
+      });
+    }
+  }
+
+  // Gemini conversation history should begin with a user message.
+  while (normalized.length && normalized[0].role !== "user") {
+    normalized.shift();
+  }
+
+  return normalized.slice(-12);
+}
+
+// ==========================================
+// ERROR HANDLING
+// ==========================================
+
+function getErrorDetails(error: unknown) {
+  const err = error as {
+    message?: string;
+    status?: number;
+    code?: string;
+  };
+
+  return {
+    message: err?.message || String(error),
+    status: err?.status,
+    code: err?.code,
+  };
+}
 
 // ==========================================
 // AERIX CHAT API
 // ==========================================
 
 app.post("/api/chat", async (req, res) => {
+  const requestId = crypto.randomUUID();
+
+  console.log(`[${requestId}] Incoming AERIX request`);
+
   try {
     const { message, history } = req.body;
 
@@ -125,20 +199,7 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
-    const safeHistory = Array.isArray(history)
-      ? history
-          .filter(
-            (item: any) =>
-              item &&
-              (item.role === "user" || item.role === "assistant") &&
-              typeof item.content === "string"
-          )
-          .slice(-12)
-          .map((item: any) => ({
-            role: item.role === "assistant" ? "model" : "user",
-            parts: [{ text: item.content.slice(0, 10000) }],
-          }))
-      : [];
+    const safeHistory = normalizeHistory(history);
 
     const contents = [
       ...safeHistory,
@@ -147,6 +208,10 @@ app.post("/api/chat", async (req, res) => {
         parts: [{ text: message.trim() }],
       },
     ];
+
+    console.log(
+      `[${requestId}] Sending request to Gemini. History messages: ${safeHistory.length}`
+    );
 
     const response = await ai.models.generateContent({
       model: MODEL,
@@ -161,18 +226,47 @@ app.post("/api/chat", async (req, res) => {
     const reply = response.text?.trim();
 
     if (!reply) {
+      console.error(`[${requestId}] Gemini returned an empty response.`);
+
       return res.status(502).json({
         success: false,
-        error: "Gemini returned an empty response.",
+        error: "AERIX received an empty response. Please try again.",
       });
     }
+
+    console.log(`[${requestId}] Gemini response successful.`);
 
     return res.json({
       success: true,
       reply,
     });
   } catch (error) {
-    console.error("AERIX Error:", error);
+    const details = getErrorDetails(error);
+
+    console.error(`[${requestId}] AERIX Gemini Error:`, details);
+
+    const status = details.status;
+
+    if (status === 429) {
+      return res.status(429).json({
+        success: false,
+        error: "AERIX is temporarily receiving too many requests. Please try again shortly.",
+      });
+    }
+
+    if (status === 503 || status === 502) {
+      return res.status(503).json({
+        success: false,
+        error: "Gemini is temporarily unavailable. Please try again shortly.",
+      });
+    }
+
+    if (status === 401 || status === 403) {
+      return res.status(503).json({
+        success: false,
+        error: "AERIX authentication failed. Please contact the website administrator.",
+      });
+    }
 
     return res.status(500).json({
       success: false,
