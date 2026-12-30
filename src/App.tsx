@@ -83,19 +83,32 @@ const LoadingFallback = () => (
 // RESUME
 // =========================================
 
-const Resume = () => (
-  <main aria-label="Resume">
-    <iframe
-      title="Resume"
-      src="/resume.pdf"
+const Resume = () => {
+  const resumeUrl =
+    "https://szfznlpublsjnehymrir.supabase.co/storage/v1/object/public/certificates/resume/current-resume.pdf";
+
+  return (
+    <main
+      aria-label="Resume"
       style={{
         width: "100%",
-        height: "100vh",
-        border: 0,
+        minHeight: "100vh",
+        background: "#050510",
       }}
-    />
-  </main>
-);
+    >
+      <iframe
+        title="Archit Deep Resume"
+        src={`${resumeUrl}?v=${Date.now()}`}
+        style={{
+          width: "100%",
+          height: "100vh",
+          border: 0,
+        }}
+      />
+    </main>
+  );
+};
+
 
 // =========================================
 // NAVIGATION
